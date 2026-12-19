@@ -2,6 +2,6 @@
 
 不要在公开 Issue 上传 `/etc/usque/config.json`、私钥、令牌或未脱敏的完整日志。
 
-需要私密说明的问题可发送至维护者邮箱 `kenzok8@gmail.com`，先描述影响与复现条件，不发送仍在使用的账号凭据。不承诺固定响应时间。
+需要私密说明的问题请通过 [GitHub 私密漏洞报告](https://github.com/kenzok8/openwrt-usque/security/advisories/new) 提交，先描述影响与复现条件，不发送仍在使用的账号凭据。不承诺固定响应时间。
 
 本项目是非官方 WARP 集成。SOCKS5 不提供认证；更改默认监听地址前，应限制可访问它的客户端。TUN 的 LAN 接管只覆盖指定 IPv4，IPv6 与路由器 DNS 不变。
