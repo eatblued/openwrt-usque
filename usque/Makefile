@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=usque
 PKG_VERSION:=4.2.1
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 
 # Select the upstream binary that matches the 32-bit ARM CPU generation.
 ifeq ($(ARCH),x86_64)
@@ -116,13 +116,12 @@ define Package/usque/install
 	$(INSTALL_BIN) $(CURDIR)/files/pkg-update.sh $(1)/usr/share/usque/pkg-update.sh
 endef
 
-define Package/usque/prerm
+# 4.2.1-r5 及更早版本的 prerm 在升级时会关掉自启，这里按设置补回来
+define Package/usque/postinst
 #!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] && exit 0
-[ -x /etc/init.d/usque ] && /etc/init.d/usque stop
-[ -x /etc/init.d/usque ] && /etc/init.d/usque disable
-[ -x /usr/share/usque/fw.sh ] && /usr/share/usque/fw.sh off || true
-exit 0
+if [ -z "$${IPKG_INSTROOT}" ] && [ "$$(uci -q get usque.main.enabled)" = 1 ]; then
+	/etc/init.d/usque enable
+fi
 endef
 
 $(eval $(call BuildPackage,usque))

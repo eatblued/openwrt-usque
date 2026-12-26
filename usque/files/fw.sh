@@ -18,9 +18,10 @@ case "$cmd" in on | off) : ;; *)
 esac
 [ "$cmd" != on ] || [ -n "$token" ] || exit 1
 
-OWNER=/etc/usque/firewall-owner
+# 旧版的归属哈希，备份恢复或改过区域后会对不上，已改为直接看配置内容
+LEGACY_OWNER=/etc/usque/firewall-owner
 umask 077
-mkdir -p /var/lock /etc/usque
+mkdir -p /var/lock
 exec 8> /var/lock/usque-fw.lock
 flock_wait 8 || exit 1
 route_lock=0
@@ -44,7 +45,7 @@ if [ -f "$USQUE_ROUTE_STATE" ]; then
 		exit 1
 	fi
 	if [ "$cmd" = off ] && [ -z "$token" ]; then
-		# 没给 token 时按状态文件里的实例收尾；section 归属仍由证明哈希把关
+		# 没给 token 时按状态文件里的实例收尾
 		token=$state_token
 	fi
 elif [ "$cmd" = on ]; then
@@ -55,8 +56,17 @@ route_lock=1
 
 has_section() { uci -q get "firewall.$1" > /dev/null 2>&1; }
 sections_exist() { has_section usque_zone || has_section usque_lan; }
+sections_ours() {
+	if has_section usque_zone; then
+		[ "$(uci -q get firewall.usque_zone)" = zone ] && [ "$(uci -q get firewall.usque_zone.name)" = usque ] || return 1
+	fi
+	if has_section usque_lan; then
+		[ "$(uci -q get firewall.usque_lan)" = forwarding ] && [ "$(uci -q get firewall.usque_lan.dest)" = usque ] || return 1
+	fi
+}
 
-if [ "$cmd" = off ] && ! sections_exist && [ ! -f "$OWNER" ]; then exit 0; fi
+rm -f "$LEGACY_OWNER"
+if [ "$cmd" = off ] && ! sections_exist; then exit 0; fi
 if [ -n "$(uci -q changes firewall)" ]; then
 	echo firewall_pending >&2
 	exit 1
@@ -74,24 +84,6 @@ snapshot_sections() {
 		keep { print }
 	' > "$1"
 	grep -qx 'package firewall' "$1"
-}
-
-section_hash() {
-	sha256sum "$1" | cut -d ' ' -f 1
-}
-
-read_proof() {
-	[ -f "$OWNER" ] || return 1
-	IFS= read -r owner_hash < "$OWNER"
-	echo "$owner_hash" | grep -Eq '^[0-9a-f]{64}$'
-}
-
-write_proof() {
-	hash=$(section_hash "$proof_snapshot")
-	proof_tmp=$(mktemp /etc/usque/.firewall-owner.XXXXXX)
-	printf '%s\n' "$hash" > "$proof_tmp"
-	chmod 600 "$proof_tmp"
-	mv -f "$proof_tmp" "$OWNER"
 }
 
 restore_snapshot() {
@@ -113,15 +105,8 @@ snapshot_sections "$snapshot" || {
 	echo snapshot_failed >&2
 	exit 1
 }
-proof_snapshot=$tmpdir/current
 
-if read_proof; then
-	current_hash=$(section_hash "$snapshot")
-	[ "$owner_hash" = "$current_hash" ] || {
-		echo section_conflict >&2
-		exit 1
-	}
-elif sections_exist; then
+if sections_exist && ! sections_ours; then
 	echo section_conflict >&2
 	exit 1
 fi
@@ -148,25 +133,13 @@ on)
 		restore_snapshot || true
 		exit 1
 	fi
-	if ! snapshot_sections "$proof_snapshot" || ! write_proof; then
-		restore_snapshot || true
-		exit 1
-	fi
 	;;
 off)
-	if ! sections_exist; then
-		[ -f "$OWNER" ] && {
-			echo section_conflict >&2
-			exit 1
-		}
-		exit 0
-	fi
 	uci -q delete firewall.usque_lan > /dev/null 2>&1 || true
 	uci -q delete firewall.usque_zone > /dev/null 2>&1 || true
 	if ! uci commit firewall || ! fw4 reload; then
 		restore_snapshot || true
 		exit 1
 	fi
-	rm -f "$OWNER"
 	;;
 esac

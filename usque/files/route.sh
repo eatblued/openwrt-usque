@@ -135,7 +135,7 @@ table inet usque {
  comment "managed-by-usque"
  chain prerouting {
   type filter hook prerouting priority mangle; policy accept;
-  iifname "$lan" ip daddr { 0.0.0.0/8, 10.0.0.0/8, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, $endpoint } return
+  iifname "$lan" ip daddr { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, $endpoint } return
   meta nfproto ipv4 iifname "$lan" meta mark set $USQUE_MARK
  }
 }
@@ -171,6 +171,7 @@ run)
 			ip -4 route del default dev "$iface" metric 10 table "$USQUE_TABLE" 2> /dev/null || true
 		fi
 		release_lock
+		[ "$route_dns" != 1 ] || dns_alive || /usr/share/usque/dns.sh on "$token" "$lan" || true
 		sleep 2
 	done
 	acquire_lock
@@ -194,7 +195,7 @@ stop)
 	fi
 	release_lock
 	own_cleanup_outside_lock
-	# 状态文件丢失时，防火墙和 DNS 配置靠归属证明清，不能留着
+	# 状态文件丢失时也要清掉防火墙和 DNS，不能留着
 	[ "${cleanup_fw:-0}" = 1 ] || /usr/share/usque/fw.sh off || true
 	[ "${cleanup_dns:-0}" = 1 ] || /usr/share/usque/dns.sh off || true
 	;;

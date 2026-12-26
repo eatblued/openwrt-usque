@@ -88,6 +88,8 @@ set +e
 : > "$LOG"
 {
 	echo 'usque: 先停止服务，避免替换正在运行的核心'
+	mkdir -p /var/run/usque
+	: > /var/run/usque/upgrading
 	/etc/init.d/usque stop
 	case "$manager" in
 	apk)
@@ -106,12 +108,13 @@ set +e
 		;;
 	*)
 		echo '找不到 apk 或 opkg，无法升级'
-		exit 1
+		false
 		;;
 	esac
 } >> "$LOG" 2>&1
 code=$?
-if [ "$was_running" = true ] && /etc/init.d/usque enabled; then
+rm -f /var/run/usque/upgrading
+if [ "$was_running" = true ]; then
 	echo 'usque: 重新启动服务' >> "$LOG"
 	/etc/init.d/usque start >> "$LOG" 2>&1
 fi

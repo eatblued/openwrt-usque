@@ -10,9 +10,8 @@ USQUE_RUNTIME_CONF=/var/run/usque/config.json
 USQUE_LOCK=/var/lock/usque.lock
 USQUE_INSTANCE=/var/run/usque/instance
 USQUE_ROUTE_STATE=/var/run/usque/route-state
-USQUE_DNS_SECTION=usque_dns
-USQUE_DNS_OWNER=/etc/usque/dns-owner
-USQUE_DNS_PORT=5353
+USQUE_DNS_PID=/var/run/usque/dns.pid
+USQUE_DNS_PORT=25753
 USQUE_DNS_UPSTREAM=1.1.1.1
 USQUE_DNS_UPSTREAM2=1.0.0.1
 
@@ -101,6 +100,13 @@ release_lock() {
 	flock -u 9 2> /dev/null || true
 	exec 9>&-
 }
+
+# BusyBox 的 kill -0 '' 会返回成功，必须先确认 PID 不为空
+pid_alive() {
+	[ -s "$1" ] && kill -0 "$(cat "$1")" 2> /dev/null
+}
+
+dns_alive() { pid_alive "$USQUE_DNS_PID"; }
 
 valid_instance() {
 	[ -n "${1:-}" ] && [ -f "$USQUE_INSTANCE" ] && [ "$(cat "$USQUE_INSTANCE" 2> /dev/null)" = "$1" ]

@@ -7,6 +7,22 @@ USE_PROCD=1
 
 . /usr/share/usque/lib.sh
 
+is_enabled() { [ "$(uci -q get usque.main.enabled)" = 1 ]; }
+
+# 安装时默认会建自启链接，开机是否启动以设置里的开关为准
+boot() {
+	is_enabled || return 0
+	start "$@"
+}
+
+# 包管理器装完包会自动 start，不能把没启用或手动停掉的服务拉起来
+pkg_start_blocked() {
+	[ -n "${PKG_UPGRADE:-}${pkgname:-}" ] || return 1
+	[ ! -f /var/run/usque/upgrading ] || return 0
+	is_enabled && return 1
+	! pid_alive /var/run/usque.pid
+}
+
 new_instance() {
 	instance=$(tr -d '-' < /proc/sys/kernel/random/uuid)
 	[ "${#instance}" -eq 32 ]
@@ -31,6 +47,7 @@ build_runtime_conf() {
 
 start_service() {
 	local mode bind port ifname routelan routelans lan endpoint endpoint_override conf
+	pkg_start_blocked && return 0
 	config_load usque
 	config_get mode main mode socks
 	config_get_bool routelan main route_lan 0
@@ -45,6 +62,10 @@ start_service() {
 		return 1
 	}
 	rm -f /var/run/usque/error
+	[ -s "$USQUE_CONF" ] || {
+		fail_start account_missing
+		return 1
+	}
 	conf=$USQUE_CONF
 	config_get endpoint_override main endpoint ''
 	if [ -n "$endpoint_override" ]; then
@@ -58,10 +79,6 @@ start_service() {
 		}
 		conf=$USQUE_RUNTIME_CONF
 	fi
-	[ -s "$USQUE_CONF" ] || {
-		fail_start account_missing
-		return 1
-	}
 	case "$mode" in socks | tun) : ;; *)
 		echo invalid_mode >&2
 		return 1
@@ -99,7 +116,6 @@ start_service() {
 			[ "$(cat "$USQUE_INSTANCE" 2> /dev/null || true)" = "$instance" ] && rm -f "$USQUE_INSTANCE"
 			/usr/share/usque/route.sh stop "$instance" "$ifname" "$lan" "$routelan" "$endpoint" "$routelans" || true
 			case "$prepare_out" in
-				*dns_section_conflict* | *dns_pending*) fail_start dns_conflict ;;
 				*dns_*) fail_start dns_failed ;;
 				*) fail_start route_failed ;;
 			esac

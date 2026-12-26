@@ -58,13 +58,11 @@ if [ "$mode" = tun ] && [ "$running" = true ] && [ "$tun_present" != true ]; the
 
 # DNS 接管只在服务真的跑起来时才算数
 if [ "$running" = true ] && [ "$lan_routing" = true ] &&
-	uci -q get usque.main.route_dns 2> /dev/null | grep -qx 1 &&
-	[ "$(uci -q get "dhcp.$USQUE_DNS_SECTION.instance")" = "$USQUE_DNS_SECTION" ] &&
-	[ "$(uci -q get "dhcp.$USQUE_DNS_SECTION.port")" = "$USQUE_DNS_PORT" ]; then
+	uci -q get usque.main.route_dns 2> /dev/null | grep -qx 1 && dns_alive; then
 	dns_routing=true
 fi
 if [ -s /var/run/usque/error ]; then
 	last_error=$(cat /var/run/usque/error)
-	case "$last_error" in account_missing | account_invalid | invalid_mode | invalid_interface | invalid_bind | invalid_port | route_failed | firewall_failed | lan_zone_mismatch | dns_conflict | dns_failed | invalid_endpoint) error=$last_error ;; esac
+	case "$last_error" in account_missing | account_invalid | invalid_mode | invalid_interface | invalid_bind | invalid_port | route_failed | firewall_failed | lan_zone_mismatch | dns_failed | invalid_endpoint) error=$last_error ;; esac
 fi
 printf '{"registered":%s,"running":%s,"pid":%s,"version":"%s","ui_version":"%s","mode":"%s","tun_present":%s,"route_ready":%s,"lan_routing":%s,"dns_routing":%s,"enabled":%s,"error":"%s","endpoint":"%s"}\n' "$registered" "$running" "$pid" "$version" "$ui_version" "$mode" "$tun_present" "$route_ready" "$lan_routing" "$dns_routing" "$enabled" "$error" "$endpoint_used"

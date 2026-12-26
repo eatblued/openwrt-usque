@@ -131,7 +131,7 @@ The account lives in `/etc/usque/config.json`, directory mode `700`, file mode `
 <summary><b>TUN traffic scope</b></summary>
 
 - Pick a TUN name not used by another network; the LAN device should belong to the firewall `lan` zone, `br-lan` by default.
-- With LAN takeover on, only forwarded IPv4 from the chosen device is handled. Private addresses, multicast and the WARP endpoint keep their original paths.
+- With LAN takeover on, only forwarded IPv4 from the chosen device is handled. Private addresses, `100.64.0.0/10`, multicast and the WARP endpoint keep their original paths.
 - **IPv6 is unchanged**; router DNS is unchanged too unless the DNS option is ticked.
 - With **Route LAN DNS into the tunnel** ticked, the chosen device's DNS goes through the in-tunnel resolvers (`1.1.1.1` / `1.0.0.1`); other clients and the router's own DNS are unaffected. This works by temporarily rewriting the query destination port, without touching the system's existing DNS hijack rules, and it reverts automatically on stop.
 - Do not treat it as a full-protocol, full-device VPN.
