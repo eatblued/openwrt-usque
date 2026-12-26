@@ -28,9 +28,23 @@ to_ms() {
 	awk -v t="$1" 'BEGIN { printf "%d", t * 1000 }'
 }
 
+# TUN 模式下 curl 仍用路由器本机 DNS，可能拿到污染地址，改为经隧道查询
+tunnel_resolve() {
+	# shellcheck disable=SC2086
+	$CURL -4 -sS --max-time 4 -H 'accept: application/dns-json' \
+		"https://$USQUE_DNS_UPSTREAM/dns-query?name=$1&type=A" 2> /dev/null |
+		jsonfilter -e '@.Answer[@.type=1].data' 2> /dev/null | while read -r answer; do
+		if valid_ipv4 "$answer"; then
+			printf '%s' "$answer"
+			break
+		fi
+	done
+}
+
 read_core
 [ "$core_running" = true ] && [ -n "$core_pid" ] || fail service_not_running
 start_pid=$core_pid
+TUNNEL_DNS=0
 
 mode=$(uci -q get usque.main.mode 2> /dev/null || echo unknown)
 case "$mode" in
@@ -50,6 +64,7 @@ tun)
 	[ -d "/sys/class/net/$iface" ] || fail tun_missing
 	[ -f "$USQUE_ROUTE_STATE" ] && read_route_state && valid_instance "$state_token" && [ "$state_iface" = "$iface" ] || fail route_not_ready
 	CURL="curl --interface $iface"
+	TUNNEL_DNS=1
 	;;
 *) fail invalid_mode ;;
 esac
@@ -65,11 +80,16 @@ esac
 ) &
 
 (
+	resolve=
+	if [ "$TUNNEL_DNS" = 1 ]; then
+		addr=$(tunnel_resolve www.youtube.com || true)
+		[ -z "$addr" ] || resolve="--resolve www.youtube.com:443:$addr"
+	fi
 	attempt=0
 	while [ "$attempt" -lt 2 ]; do
 		attempt=$((attempt + 1))
 		# shellcheck disable=SC2086
-		out=$($CURL -4 -sS -o /dev/null --max-time 12 -w '%{http_code} %{time_total}' https://www.youtube.com/ 2> /dev/null) || out=
+		out=$($CURL $resolve -4 -sS -o /dev/null --max-time 10 -w '%{http_code} %{time_total}' https://www.youtube.com/ 2> /dev/null) || out=
 		code=${out%% *}
 		total=${out#* }
 		case "$code" in '' | 000) sleep 1 ;; *)

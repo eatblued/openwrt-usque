@@ -15,6 +15,15 @@ USQUE_DNS_PORT=25753
 USQUE_DNS_UPSTREAM=1.1.1.1
 USQUE_DNS_UPSTREAM2=1.0.0.1
 
+# busybox 升级会盖掉 /sbin/ip，直接用 ip-full 本体
+ip() {
+	if [ -x /usr/libexec/ip-full ]; then
+		/usr/libexec/ip-full "$@"
+	else
+		command ip "$@"
+	fi
+}
+
 valid_ipv4() {
 	ip=$1
 	o=
