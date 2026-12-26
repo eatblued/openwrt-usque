@@ -1,34 +1,35 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 
-/* Usque — Apple-style design system.
-   与 honk 一致的做法：页面透明、内容放进半透明卡片，用系统蓝做强调色，
-   这样在 Argon / Bootstrap / 深色主题下都能自适应，不用自己写死底色。 */
+/* Usque — adaptive LuCI theme tokens.
+   优先跟随宿主 LuCI 主题变量（Bootstrap / Vantage / Mocha / Argon），
+   浅色兜底清晰白卡与高对比文字，深色模式自动提亮，避免半透明灰底发雾。 */
 
 .usque-app {
 	/* 强调色 — Apple 系统蓝 */
 	--uq-accent-rgb: 0, 122, 255;
 	--uq-accent: rgba(var(--uq-accent-rgb), 1);
-	--uq-accent-border: rgba(var(--uq-accent-rgb), 0.34);
-	--uq-accent-soft: rgba(var(--uq-accent-rgb), 0.09);
-	--uq-accent-soft-hover: rgba(var(--uq-accent-rgb), 0.16);
+	--uq-accent-border: rgba(var(--uq-accent-rgb), 0.42);
+	--uq-accent-soft: rgba(var(--uq-accent-rgb), 0.1);
+	--uq-accent-soft-hover: rgba(var(--uq-accent-rgb), 0.17);
 
-	/* 状态色 — Apple 系统绿 / 红 / 橙 */
-	--uq-green-rgb: 52, 199, 89;
-	--uq-green: #34c759;
-	--uq-red: #ff3b30;
-	--uq-orange: #ff9500;
+	/* 状态色 — 浅色底高对比，深色模式提亮 */
+	--uq-green-rgb: 31, 157, 85;
+	--uq-green: #1f9d55;
+	--uq-red: #d92d20;
+	--uq-orange: #c96f00;
 
-	/* 半透明表面：跟随宿主主题的明暗 */
-	--uq-card: rgba(128, 128, 128, 0.04);
-	--uq-card-border: rgba(128, 128, 128, 0.14);
-	--uq-switch-off: rgba(120, 120, 128, 0.24);
-	--uq-field: rgba(128, 128, 128, 0.05);
-	--uq-field-border: rgba(128, 128, 128, 0.22);
-	--uq-hover: rgba(128, 128, 128, 0.08);
-	--uq-hairline: rgba(128, 128, 128, 0.16);
-	--uq-muted: rgba(74, 86, 106, 0.62);
-	--uq-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-	--uq-shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.08);
+	/* 表面与文字：跟随 LuCI 主题变量，浅色默认干净白卡 + 清晰边框 */
+	--uq-card: var(--background-color-high, var(--s1, var(--mc-surface, var(--oc-surface, #ffffff))));
+	--uq-card-border: var(--border-color-medium, var(--line, var(--mc-border-strong, var(--oc-border, rgba(15, 23, 42, 0.16)))));
+	--uq-subcard: var(--background-color-medium, var(--s2, var(--mc-surface-soft, var(--oc-surface-muted, #f8fafc))));
+	--uq-switch-off: rgba(100, 116, 139, 0.34);
+	--uq-field: var(--background-color-high, var(--s2, var(--mc-surface, var(--oc-control-bg, #ffffff))));
+	--uq-field-border: var(--border-color-high, var(--line-2, var(--mc-border-strong, var(--oc-border, rgba(15, 23, 42, 0.26)))));
+	--uq-hover: var(--background-color-medium, var(--s3, var(--mc-surface-hover, var(--oc-surface-muted, rgba(15, 23, 42, 0.05)))));
+	--uq-hairline: var(--border-color-low, var(--line, var(--mc-border, rgba(15, 23, 42, 0.11))));
+	--uq-muted: var(--text-color-medium, var(--text-2, var(--mc-ink-secondary, var(--oc-text-muted, #475569))));
+	--uq-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+	--uq-shadow-hover: 0 6px 18px rgba(15, 23, 42, 0.1);
 
 	--uq-radius: 14px;
 	--uq-radius-sm: 10px;
@@ -49,14 +50,25 @@
 	-webkit-font-smoothing: antialiased;
 }
 
-.usque-app[data-theme='dark'] {
-	--uq-muted: rgba(235, 235, 245, 0.6);
-	--uq-card: rgba(128, 128, 128, 0.07);
-	--uq-card-border: rgba(128, 128, 128, 0.22);
-	--uq-field: rgba(128, 128, 128, 0.09);
-	--uq-field-border: rgba(128, 128, 128, 0.28);
-	--uq-hairline: rgba(128, 128, 128, 0.24);
-	--uq-switch-off: rgba(120, 120, 128, 0.4);
+.usque-app[data-theme='dark'],
+html.dark .usque-app,
+body.dark .usque-app,
+html[data-darkmode='true'] .usque-app,
+body[data-theme='dark'] .usque-app {
+	--uq-accent-rgb: 10, 132, 255;
+	--uq-green-rgb: 48, 209, 88;
+	--uq-green: #30d158;
+	--uq-red: #ff453a;
+	--uq-orange: #ff9f0a;
+	--uq-card: var(--background-color-high, var(--s1, var(--mc-surface, var(--oc-surface, rgba(255, 255, 255, 0.05)))));
+	--uq-card-border: var(--border-color-medium, var(--line, var(--mc-border-strong, var(--oc-border, rgba(255, 255, 255, 0.14)))));
+	--uq-subcard: var(--background-color-medium, var(--s2, var(--mc-surface-soft, var(--oc-surface-muted, rgba(255, 255, 255, 0.04)))));
+	--uq-field: var(--background-color-high, var(--s2, var(--mc-surface, var(--oc-control-bg, rgba(255, 255, 255, 0.06)))));
+	--uq-field-border: var(--border-color-high, var(--line-2, var(--mc-border-strong, var(--oc-border, rgba(255, 255, 255, 0.2)))));
+	--uq-hover: var(--background-color-medium, var(--s3, var(--mc-surface-hover, var(--oc-surface-muted, rgba(255, 255, 255, 0.09)))));
+	--uq-hairline: var(--border-color-low, var(--line, var(--mc-border, rgba(255, 255, 255, 0.12))));
+	--uq-muted: var(--text-color-medium, var(--text-2, var(--mc-ink-secondary, var(--oc-text-muted, rgba(235, 235, 245, 0.68)))));
+	--uq-switch-off: rgba(120, 120, 128, 0.42);
 	--uq-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
 	--uq-shadow-hover: 0 8px 28px rgba(0, 0, 0, 0.36);
 }
@@ -91,6 +103,17 @@
 	line-height: 1.2;
 	font-weight: 650;
 	letter-spacing: -0.015em;
+}
+
+/* Vantage 会给与面包屑同名的 h2 加 .vt-repeat 裁成 1x1 隐藏，避免页头只剩孤立图标 */
+.usque-app .usque-header h2.vt-repeat {
+	position: static !important;
+	width: auto !important;
+	height: auto !important;
+	margin: 0 !important;
+	overflow: visible !important;
+	clip-path: none !important;
+	white-space: normal !important;
 }
 
 .usque-app h3 {
@@ -170,8 +193,6 @@
 	border: 1px solid var(--uq-card-border);
 	border-radius: var(--uq-radius);
 	box-shadow: var(--uq-shadow);
-	backdrop-filter: blur(6px);
-	-webkit-backdrop-filter: blur(6px);
 	overflow: hidden;
 	transition: box-shadow 0.25s ease;
 }
@@ -183,7 +204,7 @@
 	inset: 0 0 auto 0;
 	height: 2px;
 	background: var(--uq-muted);
-	opacity: 0.5;
+	opacity: 0.35;
 }
 
 .usque-status[data-tone='running']::before {
@@ -296,7 +317,7 @@
 	padding: 7px 16px;
 	border-radius: 999px;
 	border: 1px solid var(--uq-field-border);
-	background: transparent;
+	background-color: var(--uq-field);
 	color: inherit;
 	font-family: inherit;
 	font-size: 13px;
@@ -318,7 +339,7 @@
 }
 
 .usque-button:disabled {
-	opacity: 0.42;
+	opacity: 0.52;
 	cursor: not-allowed;
 	transform: none;
 }
@@ -332,8 +353,13 @@
 .usque-button-primary {
 	color: #fff;
 	border-color: transparent;
-	background: var(--uq-accent);
+	background-color: var(--uq-accent);
 	box-shadow: 0 2px 10px rgba(var(--uq-accent-rgb), 0.28);
+}
+
+.usque-button-primary:disabled {
+	opacity: 0.58;
+	box-shadow: none;
 }
 
 .usque-button-link {
@@ -341,7 +367,7 @@
 	padding-right: 10px;
 	color: var(--uq-accent);
 	border-color: transparent;
-	background: transparent;
+	background-color: transparent;
 	margin-left: auto;
 }
 
@@ -382,8 +408,6 @@
 	border: 1px solid var(--uq-card-border);
 	border-radius: var(--uq-radius);
 	box-shadow: var(--uq-shadow);
-	backdrop-filter: blur(6px);
-	-webkit-backdrop-filter: blur(6px);
 }
 
 /* ---------- 表单：清掉主题卡片样式 ---------- */
@@ -471,7 +495,7 @@
 	max-width: 52ch;
 }
 
-/* 输入框：iOS 圆角 + 轻微内阴影 */
+/* 输入框：保留主题下拉箭头，统一宽度与底色 */
 .usque-app input[type='text'],
 .usque-app input[type='number'],
 .usque-app input[type='password'],
@@ -484,7 +508,7 @@
 	padding: 6px 10px;
 	border: 1px solid var(--uq-field-border);
 	border-radius: var(--uq-radius-sm);
-	background: var(--uq-field);
+	background-color: var(--uq-field);
 	color: inherit;
 	font-family: inherit;
 	font-size: 13px;
@@ -495,10 +519,23 @@
 		background-color 0.18s ease;
 }
 
+.usque-app select,
+.usque-app .cbi-input-select {
+	padding-right: 30px;
+}
+
+.usque-app .cbi-value > .cbi-value-field > select:not([multiple]),
+.usque-app .cbi-value > .cbi-value-field > div > select:not([multiple]) {
+	field-sizing: fixed;
+	width: 100%;
+	min-width: 0;
+	max-width: 100%;
+}
+
 .usque-app input:focus,
 .usque-app select:focus {
 	border-color: var(--uq-accent-border);
-	background: transparent;
+	background-color: var(--uq-field);
 	outline: 3px solid var(--uq-accent-soft);
 	outline-offset: 0;
 }
@@ -578,8 +615,6 @@
 	border: 1px solid var(--uq-card-border);
 	border-radius: var(--uq-radius);
 	box-shadow: var(--uq-shadow);
-	backdrop-filter: blur(6px);
-	-webkit-backdrop-filter: blur(6px);
 }
 
 .usque-card-head {
@@ -692,6 +727,13 @@
 	border-collapse: collapse;
 	font-size: 13px;
 	margin-top: 4px;
+	background: transparent !important;
+}
+
+.usque-table tr,
+.usque-table th,
+.usque-table td {
+	background: transparent !important;
 }
 
 .usque-table th {
@@ -823,8 +865,8 @@
 	padding: 14px;
 	max-height: 420px;
 	overflow: auto;
-	background: var(--uq-field);
-	border: 1px solid var(--uq-field-border);
+	background: var(--uq-subcard);
+	border: 1px solid var(--uq-card-border);
 	border-radius: var(--uq-radius-sm);
 	font-family: var(--uq-mono);
 	font-size: 11.5px;
@@ -857,8 +899,8 @@
 	display: block;
 	padding: 10px 12px;
 	border-radius: var(--uq-radius-sm);
-	background: var(--uq-field);
-	border: 1px solid var(--uq-field-border);
+	background: var(--uq-subcard);
+	border: 1px solid var(--uq-card-border);
 	font-family: var(--uq-mono);
 	font-size: 11.5px;
 	overflow-x: auto;

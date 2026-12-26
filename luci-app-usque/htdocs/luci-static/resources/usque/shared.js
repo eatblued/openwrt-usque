@@ -79,10 +79,18 @@ function waitForService(running, attempt) {
 		.exec('/usr/share/usque/status.sh')
 		.then(readJSON)
 		.then(function (state) {
-			if (state.running === running) return;
-			if (state.error || (attempt || 0) >= 5) throw new Error(state.error || 'not_running');
+			var ready = running
+				? state.running && (state.mode !== 'tun' || (state.tun_present && state.route_ready))
+				: !state.running;
+			if (ready) return;
+			// 启动初期 TUN 尚未建好属于过渡态，非致命错误
+			var fatal = state.error && !(running && state.error === 'tun_missing');
+			if (fatal || (attempt || 0) >= 16) {
+				if (running && state.running && !state.error) return;
+				throw new Error(state.error || 'not_running');
+			}
 			return new Promise(function (resolve) {
-				window.setTimeout(resolve, 500);
+				window.setTimeout(resolve, 300);
 			}).then(function () {
 				return waitForService(running, (attempt || 0) + 1);
 			});

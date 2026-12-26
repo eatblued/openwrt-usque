@@ -70,7 +70,8 @@ return view.extend({
 
 	paintProbe: function (result) {
 		var self = this,
-			time = new Date().toLocaleTimeString();
+			now = new Date(),
+			time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 		(result.targets || []).forEach(function (target) {
 			var row = self.probeRows[target.id];
 			if (!row) return;
@@ -89,7 +90,7 @@ return view.extend({
 			: passed
 				? _('WARP access verified by this test.')
 				: _('This test did not go through WARP.');
-		self.probeNote.textContent = note + ' · ' + time;
+		self.probeNote.textContent = note.replace(/[。.]+$/, '') + ' · ' + time;
 	},
 
 	drawStatus: function () {
@@ -211,7 +212,10 @@ return view.extend({
 					}
 					self.invalidateProbe();
 					shared.notify(_('Account saved.'));
-					if (self.state.running) return shared.init('restart');
+					if (self.state.running)
+						return shared.init('restart').then(function () {
+							return shared.waitForService(true);
+						});
 				});
 			});
 		});
@@ -272,7 +276,9 @@ return view.extend({
 				click: function () {
 					return self.runAction(this, function () {
 						self.invalidateProbe();
-						return shared.init('restart');
+						return shared.init('restart').then(function () {
+							return shared.waitForService(true);
+						});
 					});
 				}
 			},
@@ -286,7 +292,9 @@ return view.extend({
 					var button = this;
 					if (!self.state.running)
 						return self.runAction(button, function () {
-							return shared.init('start');
+							return shared.init('start').then(function () {
+								return shared.waitForService(true);
+							});
 						});
 					ui.showModal(_('Stop Usque?'), [
 						E('div', { class: 'usque-app usque-modal', 'data-theme': shared.hostTheme() }, [

@@ -167,12 +167,14 @@ run)
 		fi
 		if [ -d "/sys/class/net/$iface" ]; then
 			ip -4 route replace default dev "$iface" metric 10 table "$USQUE_TABLE" 2> /dev/null || true
+			delay=2
 		else
 			ip -4 route del default dev "$iface" metric 10 table "$USQUE_TABLE" 2> /dev/null || true
+			delay=1
 		fi
 		release_lock
 		[ "$route_dns" != 1 ] || dns_alive || /usr/share/usque/dns.sh on "$token" "$lan" || true
-		sleep 2
+		sleep "$delay"
 	done
 	acquire_lock
 	if read_route_state && [ "$state_token" = "$token" ]; then
