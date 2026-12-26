@@ -5,39 +5,39 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=usque
-PKG_VERSION:=4.2.1
-PKG_RELEASE:=6
+PKG_VERSION:=5.0.0
+PKG_RELEASE:=1
 
 # Select the upstream binary that matches the 32-bit ARM CPU generation.
 ifeq ($(ARCH),x86_64)
   USQUE_ARCH:=amd64
-  USQUE_HASH:=4117e20695078af9c11edecd1a826c009bbc7ea0b7f64458612b4198910bc313
+  USQUE_HASH:=5a59df1db181e4bb3b8f362534c033d5a547477656c231b6bea906b01ce7be72
 else ifeq ($(ARCH),aarch64)
   USQUE_ARCH:=arm64
-  USQUE_HASH:=c88b061c2a567f30813d7505637d1fb6fe7ec5898b5b61fd05122409fa5ad925
+  USQUE_HASH:=8139041c0eaf372c2dd5408c3be0bfee56b736d50aba4d03ef1856b135783531
 else ifeq ($(ARCH),arm)
 ifneq ($(filter cortex-a% armv7%,$(CPU_TYPE)),)
   USQUE_ARCH:=armv7
-  USQUE_HASH:=5e0025f6298d3822ef13b85960fc7c5845f8510e1ddd088ea87ea0f00d39cc88
+  USQUE_HASH:=dc9f9c570056410d65c0c9f613664799ed6ec32ed6460c5da039863829728380
 else ifneq ($(filter arm1176jzf-s arm1136jf-s,$(CPU_TYPE)),)
   USQUE_ARCH:=armv6
-  USQUE_HASH:=089763d3a6a3dc1c15cccc87110fdfbf5b90031d667e248aed453032c310f0d0
+  USQUE_HASH:=1f902b1fb8b351bc2c11715868f7d935da26eeae9865bf6a5c8d2fc58bea0b6c
 else
   USQUE_ARCH:=armv5
-  USQUE_HASH:=2954d4cb1927c954e47fb45c876fa47d262b745f0c8253808a3a5c9f5b5e799a
+  USQUE_HASH:=61a61712839640e247d357a8439a8cab7c824f4e55ccd2254fccf5337d905b11
 endif
 else ifeq ($(ARCH),mips)
   USQUE_ARCH:=mips
-  USQUE_HASH:=6c125f6679e0549df18e69eab5208278426c00f802aa9733ac6f52b941796ec9
+  USQUE_HASH:=0381c4dc60d258a5b80731caec95011579906b4e6c858a55e55798bf07ba17ab
 else ifeq ($(ARCH),mipsel)
   USQUE_ARCH:=mipsle
-  USQUE_HASH:=2e313c8eb34d36c29d61627f16503cf293209fcfb405e8516d9c95137da3771f
+  USQUE_HASH:=6b70b4aa23d73276b92f98e5285e8dc682103a245b28191be2dcc834643e8dbb
 else ifeq ($(ARCH),mips64)
   USQUE_ARCH:=mips64
-  USQUE_HASH:=59e65094f81f8a4fbe9bbdc6d3b4b99ef15cbe38793c9530f0bdd4223b432546
+  USQUE_HASH:=798b6efc645363b258a8d586515b5d4ba4527877f55b2e8a1a2fa713c26e3a1b
 else ifeq ($(ARCH),mips64el)
   USQUE_ARCH:=mips64le
-  USQUE_HASH:=20b3fa8ab1f7cc5dd99ea9106deddbd6c52a5bbe89385bcf21b090f4aad4ccd8
+  USQUE_HASH:=0e0a409eb2880ac8e9a79ffe419527bf66ca025a6c82d56e691c8ba1d1f3c49b
 endif
 
 PKG_SOURCE:=usque_$(PKG_VERSION)_linux_$(USQUE_ARCH).zip
@@ -64,7 +64,7 @@ endef
 
 define Package/usque/description
   Usque is an unofficial Cloudflare WARP client that speaks MASQUE.
-  This package runs the upstream 4.2.1 binary and can expose SOCKS5 or a TUN device.
+  This package runs the upstream 5.0.0 binary and can expose SOCKS5 or a TUN device.
   TUN does not replace the router default route.
 endef
 

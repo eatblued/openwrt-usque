@@ -14,7 +14,7 @@
 <a href="actions/workflows/build.yml"><img alt="Build" src="https://github.com/kenzok8/openwrt-usque/actions/workflows/build.yml/badge.svg"></a>
 </p>
 
-[Usque](https://github.com/Diniboy1123/usque) 通过 MASQUE 连接 Cloudflare WARP。本项目提供 OpenWrt 软件包、原生 LuCI 控制台、账号管理和 TUN 路由管理，上游核心保持 `v4.2.1`，不修改核心代码。
+[Usque](https://github.com/Diniboy1123/usque) 通过 MASQUE 连接 Cloudflare WARP。本项目提供 OpenWrt 软件包、原生 LuCI 控制台、账号管理和 TUN 路由管理，上游核心保持 `v5.0.0`，不修改核心代码。
 
 正式版已发布：[v2026.11.09](https://github.com/kenzok8/openwrt-usque/releases/tag/v2026.11.09) 与 [v2026.11.09-r2](https://github.com/kenzok8/openwrt-usque/releases/tag/v2026.11.09-r2)。使用指南见[文档站](https://kenzok8.github.io/openwrt-usque/)。
 
@@ -173,6 +173,6 @@ logread -e usque
 
 ## 致谢与许可证
 
-核心及预编译归档来自 [Diniboy1123/usque v4.2.1](https://github.com/Diniboy1123/usque/releases/tag/v4.2.1)，按上游 `checksums.txt` 固定 SHA256，核心遵循 MIT。OpenWrt 集成脚本、LuCI 和文档采用 [GPL-3.0-only](LICENSE)，两部分许可证随软件包安装。
+核心及预编译归档来自 [Diniboy1123/usque v5.0.0](https://github.com/Diniboy1123/usque/releases/tag/v5.0.0)，按上游 `checksums.txt` 固定 SHA256，核心遵循 MIT。OpenWrt 集成脚本、LuCI 和文档采用 [GPL-3.0-only](LICENSE)，两部分许可证随软件包安装。
 
 本项目为非官方集成，与 Cloudflare 无隶属或背书关系。
