@@ -21,6 +21,8 @@ concurrency:
 jobs:
   build:
     uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ inputs.tag }}
 
   release:
     needs: build
@@ -31,6 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.tag }}
           persist-credentials: false
 
       - name: Resolve tag
@@ -103,6 +106,7 @@ jobs:
           python3 - "$TAG" > notes.md <<'PY'
           import os
           import pathlib
+          import re
           import sys
 
           tag = sys.argv[1]
@@ -150,7 +154,8 @@ jobs:
           print('| --- | --- |')
           print(f'| Git tag | {tag} |')
           print('| usque 包 | 以包内版本为准，见附件文件名 |')
-          print('| 上游核心 | Diniboy1123/usque v4.2.1 |')
+          core = re.search(r'^PKG_VERSION:=(.+)$', pathlib.Path('usque/Makefile').read_text(), re.M).group(1)
+          print(f'| 上游核心 | Diniboy1123/usque v{core} |')
           print()
           print('## 修复')
           print()
@@ -213,6 +218,7 @@ jobs:
             exit 1
           fi
           gh release create "$TAG" \
+            --verify-tag \
             --draft \
             --title "Usque $TAG" \
             --notes-file notes.md \
