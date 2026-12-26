@@ -16,7 +16,7 @@
 
 [Usque](https://github.com/Diniboy1123/usque) 通过 MASQUE 连接 Cloudflare WARP。本项目提供 OpenWrt 软件包、原生 LuCI 控制台、账号管理和 TUN 路由管理，上游核心保持 `v4.2.1`，不修改核心代码。
 
-正式版已发布：[v2026.11.09](https://github.com/kenzok8/openwrt-usque/releases/tag/v2026.11.09) 与 [v2026.11.09-r2](https://github.com/kenzok8/openwrt-usque/releases/tag/v2026.11.09-r2)。使用指南见[文档站](https://kenzok8.github.io/openwrt-usque/)。
+使用指南见[文档站](https://kenzok8.github.io/openwrt-usque/)。
 
 ## 这是什么
 
