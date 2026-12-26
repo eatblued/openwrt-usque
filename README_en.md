@@ -14,7 +14,7 @@
 <a href="actions/workflows/build.yml"><img alt="Build" src="https://github.com/kenzok8/openwrt-usque/actions/workflows/build.yml/badge.svg"></a>
 </p>
 
-[Usque](https://github.com/Diniboy1123/usque) connects to Cloudflare WARP over MASQUE. This project provides OpenWrt packages, a native LuCI console, account management and TUN routing management. The upstream core stays at `v4.2.1`; no core code is modified.
+[Usque](https://github.com/Diniboy1123/usque) connects to Cloudflare WARP over MASQUE. This project provides OpenWrt packages, a native LuCI console, account management and TUN routing management. The upstream core stays at `v5.0.0`; no core code is modified.
 
 Stable releases are published: [v2026.11.09](https://github.com/kenzok8/openwrt-usque/releases/tag/v2026.11.09) and [v2026.11.09-r2](https://github.com/kenzok8/openwrt-usque/releases/tag/v2026.11.09-r2). See the [documentation site](https://kenzok8.github.io/openwrt-usque/) for the user guide.
 
@@ -173,6 +173,6 @@ Build the docs locally: `python3 scripts/build-docs.py`, output in `artifacts/do
 
 ## Credits and license
 
-The core and prebuilt archives come from [Diniboy1123/usque v4.2.1](https://github.com/Diniboy1123/usque/releases/tag/v4.2.1), with SHA256 pinned from the upstream `checksums.txt`; the core is MIT-licensed. The OpenWrt integration scripts, LuCI interface and documentation are [GPL-3.0-only](LICENSE), and both licenses are installed with the packages.
+The core and prebuilt archives come from [Diniboy1123/usque v5.0.0](https://github.com/Diniboy1123/usque/releases/tag/v5.0.0), with SHA256 pinned from the upstream `checksums.txt`; the core is MIT-licensed. The OpenWrt integration scripts, LuCI interface and documentation are [GPL-3.0-only](LICENSE), and both licenses are installed with the packages.
 
 This is an unofficial integration, with no affiliation with or endorsement by Cloudflare.
