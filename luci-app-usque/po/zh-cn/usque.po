@@ -219,9 +219,6 @@ msgstr "连接检测未通过，核心进程可能仍在运行。"
 msgid "The endpoint responded without WARP. Check the selected mode and route."
 msgstr "端点有响应，但未经过 WARP，请检查模式与路由。"
 
-msgid "Another configuration already uses the tunnel DNS settings. LAN IPv4 routing was rolled back."
-msgstr "隧道 DNS 的配置项已被其他配置占用，局域网 IPv4 接管已回滚。"
-
 msgid "The tunnel DNS resolver could not start. LAN IPv4 routing was rolled back."
 msgstr "隧道 DNS 解析器启动失败，局域网 IPv4 接管已回滚。"
 

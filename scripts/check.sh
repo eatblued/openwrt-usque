@@ -41,7 +41,7 @@ for group in ('read', 'write'):
     for path, permissions in acl[group]['file'].items():
         assert permissions == ['exec'], (path, permissions)
         if path.startswith('/usr/share/usque/'):
-            assert (root / 'usque/files' / Path(path).name).is_file(), path
+            assert (root / 'usque/files' / Path(path.split()[0]).name).is_file(), path
 makefile = Path('usque/Makefile').read_text()
 assert all(len(value) == 64 for value in re.findall(r'USQUE_HASH:=(\w+)', makefile))
 assert '+flock' in makefile and '+curl' in makefile

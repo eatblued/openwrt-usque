@@ -21,9 +21,6 @@ var errors = {
 	route_conflict: _('The policy route or packet mark is already in use.'),
 	firewall_conflict: _('A firewall section with the same name belongs to another configuration.'),
 	firewall_failed: _('The firewall could not be applied. Check the firewall configuration.'),
-	dns_conflict: _(
-		'Another configuration already uses the tunnel DNS settings. LAN IPv4 routing was rolled back.'
-	),
 	dns_failed: _('The tunnel DNS resolver could not start. LAN IPv4 routing was rolled back.'),
 	invalid_endpoint: _('The endpoint address is not a valid IPv4 address.'),
 	route_failed: _('The tunnel route could not be applied.'),

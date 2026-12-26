@@ -15,7 +15,7 @@
 				"/usr/share/usque/pkg-info.sh": [
 					"exec"
 				],
-				"/usr/share/usque/pkg-update.sh": [
+				"/usr/share/usque/pkg-update.sh log": [
 					"exec"
 				]
 			},

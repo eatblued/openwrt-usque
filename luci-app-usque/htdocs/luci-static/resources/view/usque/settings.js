@@ -5,6 +5,25 @@
 'require ui';
 'require usque.shared as shared';
 
+/* ui.changes.apply() 不返回 Promise；等配置真正写入后再动服务 */
+function applyChanges(checked) {
+	return uci.changes().then(function (changes) {
+		if (!Object.keys(changes || {}).length) return;
+		return new Promise(function (resolve, reject) {
+			var timer = window.setTimeout(function () {
+				document.removeEventListener('uci-applied', done);
+				reject(new Error('apply_timeout'));
+			}, ((L.env.apply_rollback || 90) + 10) * 1000);
+			function done() {
+				window.clearTimeout(timer);
+				resolve();
+			}
+			document.addEventListener('uci-applied', done, { once: true });
+			ui.changes.apply(checked);
+		});
+	});
+}
+
 return view.extend({
 	load: function () {
 		return Promise.all([uci.load('usque'), shared.readStatus()]);
@@ -98,7 +117,7 @@ return view.extend({
 		return self
 			.handleSave(ev)
 			.then(function () {
-				return ui.changes.apply(mode === '0');
+				return applyChanges(mode === '0');
 			})
 			.then(function () {
 				var enabled = uci.get('usque', 'main', 'enabled') === '1';
