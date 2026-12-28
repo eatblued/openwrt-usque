@@ -84,7 +84,7 @@ return view.extend({
 		[
 			'162.159.198.1', '162.159.198.2', '162.159.198.3',
 			'162.159.192.1', '162.159.193.1', '162.159.195.1', '162.159.204.1',
-			'2606:4700:103::1', '2606:4700:103::2', '2606:4700:103::3'
+			'2606:4700:103::1', '2606:4700:103::2'
 		].forEach(function (ip) { o.value(ip, ip); });
 		o.default = '';
 		o.description = _('Defaults to IPv4. Choose an IPv6 entry or enter a custom IPv4/IPv6 address to connect over IPv6.');
