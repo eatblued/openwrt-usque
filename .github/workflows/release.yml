@@ -224,3 +224,90 @@ jobs:
             --notes-file notes.md \
             out/sdk-24.10/*.ipk out/sdk-24.10/SHA256SUMS-24.10 \
             out/sdk-25.12/*.apk out/sdk-25.12/SHA256SUMS-25.12
+
+  upload_feed:
+    name: Upload feed to R2
+    needs: [build, release]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: usque-sdk*
+          merge-multiple: false
+
+      - name: Organize feed structure
+        run: |
+          set -eu
+          mkdir -p feed
+          for dir in dist/usque-sdk*; do
+            [ -d "$dir" ] || continue
+            sdk=$(basename "$dir" | sed -n 's/^usque-sdk\([0-9.]*\)-.*/\1/p')
+            arch=$(basename "$dir" | sed -n 's/^usque-sdk[0-9.]*-\(.*\)-[0-9a-f]\{40\}$/\1/p')
+            case "$sdk" in
+              24.10 | 25.12) ;;
+              *) echo "未知 SDK：$dir" >&2; exit 1 ;;
+            esac
+            [ -n "$arch" ] || { echo "无法从 $dir 解析架构" >&2; exit 1; }
+            target="feed/${sdk}/${arch}"
+            mkdir -p "$target"
+            # R2 通道保留 SDK 原始包名（.apk 不带 -arch 后缀），供 aggregate-feed 建索引与去重
+            find "$dir" -maxdepth 1 -type f \( -name '*.ipk' -o -name '*.apk' \) -exec cp -v {} "$target/" \;
+          done
+          find feed -type f | sort
+
+      - name: Install rclone (pinned)
+        env:
+          RCLONE_VER: "1.69.1"
+        run: |
+          set -eu
+          zip="rclone-v${RCLONE_VER}-linux-amd64.zip"
+          base="https://downloads.rclone.org/v${RCLONE_VER}"
+          curl -fsSL -o "$zip" "${base}/${zip}"
+          curl -fsSL -o SHA256SUMS "${base}/SHA256SUMS"
+          grep " ${zip}$" SHA256SUMS | sha256sum -c -
+          unzip -q "$zip"
+          sudo install -m 0755 "rclone-v${RCLONE_VER}-linux-amd64/rclone" /usr/local/bin/rclone
+          rclone version
+
+      - name: Upload to Cloudflare R2
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -eu
+          [ -n "$R2_ACCESS_KEY_ID" ] && [ -n "$R2_SECRET_ACCESS_KEY" ] && \
+            [ -n "$R2_ENDPOINT" ] && [ -n "$R2_BUCKET" ] || {
+              echo "::warning::No R2 credentials, skipping feed upload"
+              exit 0
+            }
+          mkdir -p ~/.config/rclone
+          cat > ~/.config/rclone/rclone.conf <<EOF
+          [r2]
+          type = s3
+          provider = Cloudflare
+          access_key_id = ${R2_ACCESS_KEY_ID}
+          secret_access_key = ${R2_SECRET_ACCESS_KEY}
+          endpoint = ${R2_ENDPOINT}
+          acl = private
+          no_check_bucket = true
+          EOF
+          find feed -type f | grep -q . || { echo "::error::feed is empty"; exit 1; }
+          rclone sync feed/ "r2:${R2_BUCKET}/openwrt-feed/usque/" \
+            --checksum --fast-list --transfers 8 --checkers 16
+
+      - name: Trigger unified feed aggregation
+        env:
+          AGGREGATE_FEED_TOKEN: ${{ secrets.AGGREGATE_FEED_TOKEN }}
+        run: |
+          [ -z "$AGGREGATE_FEED_TOKEN" ] && { echo "No aggregate token, skip trigger"; exit 0; }
+          curl -fsSL -X POST \
+            -H "Authorization: Bearer ${AGGREGATE_FEED_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/kenzok8/openwrt-clashoo/actions/workflows/aggregate-feed.yml/dispatches \
+            -d '{"ref":"main","inputs":{"trigger_project":"usque"}}' || echo "Aggregate trigger failed; scheduled workflow will retry."
