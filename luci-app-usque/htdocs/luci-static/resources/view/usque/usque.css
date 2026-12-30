@@ -133,3 +133,12 @@
 	.usque-app .usque-row label { font-size:13px; gap:6px }
 	.usque-app .usque-row { gap:6px }
 }
+#view .usque-settings .cbi-value:not(.hidden) { flex-direction:row; min-width:0 }
+#view .usque-settings .usque-settings-head h3 { width:auto; flex:1 1 auto; margin:0; white-space:nowrap }
+#view .usque-settings .cbi-value::before,#view .usque-settings .cbi-value::after { content:none }
+#view .usque-app .usque-row h3 { width:auto; flex:1 1 auto; margin:0 }
+#view .usque-app .usque-status h3 { width:auto; padding:0; margin:0 0 4px }
+@container(max-width:560px) {
+ #view .usque-settings .cbi-value:not(.usque-flag) .cbi-value-field { flex:1 1 100%; width:100% }
+ #view .usque-settings .cbi-value.usque-settings-head { flex-wrap:wrap }
+}
