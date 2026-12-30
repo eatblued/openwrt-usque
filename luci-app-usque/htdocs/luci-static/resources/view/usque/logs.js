@@ -1,109 +1,81 @@
 'use strict';
 'require view';
 'require fs';
-'require poll';
-'require ui';
 'require usque.shared as shared';
 
+function parse(line) {
+	var m = line.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) (info|debug|warn|error) (.*)$/);
+	if (!m) return null;
+	return { date: m[1], time: m[2], level: m[3], text: m[4] === '[redacted]' ? _('Sensitive content hidden') : m[4] };
+}
+
 return view.extend({
-	load: function () {
-		return Promise.all([shared.readStatus(), this.fetchLines()]);
-	},
-
-	fetchLines: function () {
-		return fs
-			.exec('/usr/share/usque/logs.sh', ['300'])
-			.then(shared.readJSON)
-			.then(function (data) {
-				return Array.isArray(data.lines) ? data.lines : [];
-			})
-			.catch(function () {
-				return [];
-			});
-	},
-
-	render: function (data) {
-		var self = this;
-		self.state = data[0];
-		self.lines = data[1];
-		self.auto = false;
-
-		self.output = E('pre', { class: 'usque-log' });
-		self.count = E('span', { class: 'usque-eyebrow' });
-
-		function paint() {
-			self.output.textContent = self.lines.length
-				? self.lines.join('\n')
-				: _('No usque entries in the system log yet.');
-			self.count.textContent = String(self.lines.length);
-			// 最新的在末尾；节点进 DOM 前 scrollHeight 是 0，等布局完成再滚
-			var tries = 8;
-			(function scrollToEnd() {
-				window.requestAnimationFrame(function () {
-					if (self.output.scrollHeight > self.output.clientHeight) {
-						self.output.scrollTop = self.output.scrollHeight;
-						return;
-					}
-					if (tries-- > 0) scrollToEnd();
-				});
-			})();
-		}
-
-		var autoBox = E('input', { type: 'checkbox', id: 'usque-log-auto' });
-		autoBox.addEventListener('change', function () {
-			self.auto = autoBox.checked;
-		});
-
-		var refreshButton = E(
-			'button',
-			{
-				class: 'usque-button usque-button-primary',
-				click: function () {
-					var button = this;
-					button.classList.add('is-busy');
-					return self
-						.fetchLines()
-						.then(function (lines) {
-							self.lines = lines;
-							paint();
-						})
-						.finally(function () {
-							button.classList.remove('is-busy');
-						});
-				}
-			},
-			_('Refresh')
-		);
-
-		var body = E('div', { class: 'usque-grid' }, [
-			E('section', { class: 'usque-card' }, [
-				E('div', { class: 'usque-card-head' }, [
-					E('span', { class: 'usque-mono-count' }, [E('span', {}, self.count), ' ', _('lines shown')]),
-					E('div', { class: 'usque-actions' }, [
-						E('label', { class: 'usque-inline-check', for: 'usque-log-auto' }, [
-							autoBox,
-							E('span', {}, _('Auto refresh'))
-						]),
-						refreshButton
-					])
-				]),
-				self.output
-			])
-		]);
-
-		paint();
-		poll.add(function () {
-			if (!self.auto) return Promise.resolve();
-			return self.fetchLines().then(function (lines) {
-				self.lines = lines;
-				paint();
-			});
-		}, 5);
-
-		return shared.page(self.state.ui_version, body);
-	},
-
 	handleSave: null,
 	handleSaveApply: null,
-	handleReset: null
+	handleReset: null,
+	render: function () {
+		var list = E('div', { class: 'usque-stream', tabindex: '0', 'aria-label': _('Runtime log') });
+		var stamp = E('div', { class: 'usque-muted', role: 'status' });
+		var search = E('input', { type: 'search', placeholder: _('Search logs'), 'aria-label': _('Search logs') });
+		var auto = E('input', { type: 'checkbox', checked: true });
+		var refresh = E('button', { type: 'button', class: 'usque-button', click: update }, _('Refresh'));
+		var labels = { info: _('Info'), debug: _('Debug'), warn: _('Warning'), error: _('Error') };
+		var rows = [], filter = '', failed = false, time = '';
+		var buttons = ['', 'warn', 'error'].map(function (level) {
+			return E('button', { type: 'button', 'aria-pressed': String(!level), click: function () {
+				filter = level;
+				buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === this)); }, this);
+				draw(true);
+			} }, labels[level] || _('All'));
+		});
+
+		function draw(reset) {
+			var q = search.value.toLowerCase().trim();
+			var shown = rows.filter(function (r) {
+				return (!filter || r.level === filter) &&
+					[r.date, r.time, labels[r.level], r.text].join(' ').toLowerCase().includes(q);
+			});
+			stamp.textContent = (failed ? _('Unable to read logs') : time) +
+				' · ' + shown.length + ' / ' + rows.length + ' · ' + _('Newest first');
+			var top = reset ? 0 : list.scrollTop;
+			var fragment = document.createDocumentFragment();
+			shown.forEach(function (r) {
+				var entry = E('div', { class: 'usque-entry ' + r.level }, [E('b'), E('time'), E('span')]);
+				entry.children[0].textContent = labels[r.level];
+				entry.children[1].title = r.date;
+				entry.children[1].textContent = r.time;
+				entry.children[2].textContent = r.text;
+				fragment.appendChild(entry);
+			});
+			if (!shown.length && !failed) fragment.appendChild(E('p', {}, rows.length ? _('No matching entries') : _('No runtime logs yet')));
+			list.replaceChildren(fragment);
+			list.scrollTop = top;
+		}
+
+		async function update() {
+			if (refresh.disabled) return;
+			refresh.disabled = true;
+			try {
+				var result = await fs.exec('/usr/share/usque/logs.sh');
+				if (!result || result.code !== 0) throw new Error();
+				rows = (result.stdout || '').split('\n').map(parse).filter(Boolean).reverse();
+				time = new Date().toTimeString().slice(0, 8) + ' ' + _('refreshed');
+				failed = false;
+			} catch (e) { failed = true; }
+			finally { refresh.disabled = false; }
+			draw(false);
+		}
+		search.oninput = function () { draw(true); };
+		auto.onchange = function () { if (auto.checked) update(); };
+		this.tick = function () { if (auto.checked && !document.hidden && !list.scrollTop) return update(); };
+		shared.poll.add(this.tick, 10);
+		update();
+		return shared.page('', E('section', { class: 'usque-card' }, [
+			E('div', { class: 'usque-row' }, [E('h3', {}, _('Runtime log')),
+				E('label', {}, [auto, _('Auto refresh')]), refresh]),
+			E('div', { class: 'usque-row' }, [E('div', { class: 'usque-tabs' }, buttons), search]),
+			stamp, list, E('div', { class: 'usque-foot' }, [_('Storage location'), E('code', {}, '/tmp/usque.log')])
+		]));
+	},
+	remove: function () { if (this.tick) shared.poll.remove(this.tick); }
 });

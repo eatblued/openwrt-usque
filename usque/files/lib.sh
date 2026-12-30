@@ -6,7 +6,6 @@ USQUE_TABLE=257
 USQUE_PRIO=25700
 USQUE_PRIO_OIF=25701
 USQUE_CONF=/etc/usque/config.json
-USQUE_RUNTIME_CONF=/var/run/usque/config.json
 USQUE_LOCK=/var/lock/usque.lock
 USQUE_INSTANCE=/var/run/usque/instance
 USQUE_ROUTE_STATE=/var/run/usque/route-state
@@ -55,7 +54,7 @@ valid_ipv6() {
 			if (parts[i] == "") continue
 			m = split(parts[i], groups, ":")
 			for (j = 1; j <= m; j++) {
-				if (groups[j] !~ /^[0-9A-Fa-f]{1,4}$/) exit 1
+				if (length(groups[j]) > 4 || groups[j] !~ /^[0-9A-Fa-f]+$/) exit 1
 			}
 			total += m
 		}
@@ -106,10 +105,25 @@ normalize_port() {
 }
 
 valid_bind() {
-	valid_ipv4 "$1" && return 0
-	case "$1" in '' | *[!0-9A-Fa-f:]*) return 1 ;; esac
-	echo "$1" | grep -Eq '^[0-9A-Fa-f:]+$' || return 1
-	echo "$1" | grep -q ':'
+	valid_ipv4 "$1" || [ "$1" = :: ] || valid_ipv6 "$1"
+}
+
+# Legacy addresses only select the family; never override the account.
+account_endpoint() {
+	case "$1" in
+		'' | ipv4) use_ipv6=0 ;;
+		ipv6 | auto6) use_ipv6=1 ;;
+		*) if valid_ipv4 "$1"; then use_ipv6=0
+		   elif valid_ipv6 "$1"; then use_ipv6=1
+		   else return 1; fi ;;
+	esac
+	if [ "$use_ipv6" = 1 ]; then
+		endpoint=$(jsonfilter -i "$2" -e '@.endpoint_v6' 2>/dev/null) || return 1
+		valid_ipv6 "$endpoint"
+	else
+		endpoint=$(jsonfilter -i "$2" -e '@.endpoint_v4' 2>/dev/null) || return 1
+		valid_ipv4 "$endpoint" && [ "$endpoint" != 0.0.0.0 ]
+	fi
 }
 
 # BusyBox flock has no -w; retry -n for about 10 seconds instead.

@@ -33,15 +33,15 @@ fi
 	echo failed
 	exit 1
 }
-for field in id private_key access_token endpoint_v4; do
+for field in id private_key access_token; do
 	value=$(jsonfilter -i "$tmpconf" -e "@.$field" 2> /dev/null || true)
 	[ -n "$value" ] && [ "$value" != null ] || {
 		echo failed
 		exit 1
 	}
 done
-endpoint=$(jsonfilter -i "$tmpconf" -e '@.endpoint_v4' 2> /dev/null || true)
-valid_ipv4 "$endpoint" || {
+family=$(uci -q get usque.main.endpoint || true)
+account_endpoint "$family" "$tmpconf" || {
 	echo failed
 	exit 1
 }

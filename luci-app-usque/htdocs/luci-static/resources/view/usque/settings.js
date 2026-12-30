@@ -43,15 +43,16 @@ return view.extend({
 		o.rmempty = false;
 		o.description = _('Applying starts the service now and keeps it on after a reboot.');
 		o = s.option(form.ListValue, 'mode', _('Operating mode'));
-		o.value('socks', _('SOCKS5 · local proxy'));
+		o.value('socks', _('SOCKS5'));
 		o.value('tun', _('TUN · network interface'));
 		o.rmempty = false;
 		o = s.option(form.Value, 'bind', _('Listen address'));
 		o.retain = true;
 		o.depends('mode', 'socks');
-		o.datatype = 'ipaddr';
+		o.datatype = 'ipaddr("nomask")';
+		o.default = '0.0.0.0';
 		o.rmempty = false;
-		o.description = _('127.0.0.1 stays on this router. Other addresses expose an unauthenticated proxy.');
+		o.description = _('0.0.0.0 listens on all IPv4 interfaces without authentication. Restrict access to trusted networks or use 127.0.0.1 for local use.');
 		o = s.option(form.Value, 'port', _('Listen port'));
 		o.retain = true;
 		o.depends('mode', 'socks');
@@ -78,40 +79,16 @@ return view.extend({
 		o.depends({ mode: 'tun', route_lan: '1' });
 		o.rmempty = false;
 		o.description = _('Only this device uses the resolver inside the tunnel.');
-		o = s.option(form.Value, 'endpoint', _('Endpoint address'));
-		o.value('', _('Auto · IPv4 address stored in the account'));
-		o.value('auto6', _('Auto · IPv6 address stored in the account'));
-		[
-			'162.159.198.1', '162.159.198.2', '162.159.198.3',
-			'162.159.192.1', '162.159.193.1', '162.159.195.1', '162.159.204.1',
-			'2606:4700:103::1', '2606:4700:103::2'
-		].forEach(function (ip) { o.value(ip, ip); });
-		o.default = '';
-		o.description = _('Defaults to IPv4. Choose an IPv6 entry or enter a custom IPv4/IPv6 address to connect over IPv6.');
-		o.validate = function (section, value) {
-			if (!value || value === 'auto6') return true;
-			if (/^(\d{1,3}\.){3}\d{1,3}$/.test(value))
-				return value.split('.').every(function (p) { return +p >= 0 && +p <= 255; })
-					? true
-					: _('The endpoint address is not a valid IPv4 or IPv6 address.');
-			if (/^[0-9A-Fa-f:]+$/.test(value) && value.indexOf(':') !== -1 && value !== '::' && value.indexOf(':::') === -1) {
-				if (/^:[^:]|[^:]:$/.test(value))
-					return _('The endpoint address is not a valid IPv4 or IPv6 address.');
-				var parts = value.split('::');
-				if (parts.length > 2) return _('The endpoint address is not a valid IPv4 or IPv6 address.');
-				var count = 0;
-				for (var i = 0; i < parts.length; i++) {
-					if (!parts[i]) continue;
-					var groups = parts[i].split(':');
-					for (var j = 0; j < groups.length; j++)
-						if (!/^[0-9A-Fa-f]{1,4}$/.test(groups[j]))
-							return _('The endpoint address is not a valid IPv4 or IPv6 address.');
-					count += groups.length;
-				}
-				if ((parts.length === 1 && count === 8) || (parts.length === 2 && count < 8)) return true;
-			}
-			return _('The endpoint address is not a valid IPv4 or IPv6 address.');
+		o = s.option(form.ListValue, 'endpoint', _('Endpoint address'));
+		o.value('ipv4', 'IPv4');
+		o.value('ipv6', 'IPv6');
+		o.default = 'ipv4';
+		o.rmempty = false;
+		o.cfgvalue = function (section) {
+			var old = uci.get('usque', section, 'endpoint') || '';
+			return old === 'ipv6' || old === 'auto6' || old.includes(':') ? 'ipv6' : 'ipv4';
 		};
+		o.description = _('Use the selected address from the account. IPv4 is the default.');
 		o = s.option(form.Value, 'device_name', _('Registration device name'));
 		o.rmempty = false;
 		o.description = _('Apply before registering. Changing it does not rename an existing account.');
@@ -124,7 +101,7 @@ return view.extend({
 		self.map = m;
 		return m.render().then(function (formNode) {
 			var body = E('div', { class: 'usque-grid' }, [
-				E('section', { class: 'usque-card usque-settings' }, [formNode])
+				E('section', { class: 'usque-card usque-settings' }, [E('h3', {}, _('Basic settings')), formNode])
 			]);
 			return shared.page(self.state.ui_version, body);
 		});

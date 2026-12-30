@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-usque
 PKG_VERSION:=2026.12.29
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)
 PKG_BUILD_DEPENDS:=luci-base/host
 PKG_LICENSE:=GPL-3.0-only
@@ -55,7 +55,6 @@ define Package/luci-app-usque/install
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/usque/overview.js $(1)/www/luci-static/resources/view/usque/overview.js
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/usque/settings.js $(1)/www/luci-static/resources/view/usque/settings.js
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/usque/logs.js $(1)/www/luci-static/resources/view/usque/logs.js
-	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/usque/updates.js $(1)/www/luci-static/resources/view/usque/updates.js
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/view/usque/usque.css $(1)/www/luci-static/resources/view/usque/usque.css
 	$(INSTALL_DIR) $(1)/www/luci-static/resources/usque
 	$(INSTALL_DATA) ./htdocs/luci-static/resources/usque/shared.js $(1)/www/luci-static/resources/usque/shared.js

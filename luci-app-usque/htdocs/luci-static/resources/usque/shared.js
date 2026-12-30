@@ -1,6 +1,5 @@
 'use strict';
 'require fs';
-'require uci';
 'require ui';
 'require poll';
 'require baseclass';
@@ -22,10 +21,9 @@ var errors = {
 	firewall_conflict: _('A firewall section with the same name belongs to another configuration.'),
 	firewall_failed: _('The firewall could not be applied. Check the firewall configuration.'),
 	dns_failed: _('The tunnel DNS resolver could not start. LAN IPv4 routing was rolled back.'),
-	invalid_endpoint: _('The endpoint address is not a valid IPv4 or IPv6 address.'),
+	invalid_endpoint: _('The account has no valid address for the selected IP family.'),
 	route_failed: _('The tunnel route could not be applied.'),
-	probe_failed: _('The connectivity test failed. The process may still be running.'),
-	not_running: _('Start Usque before testing the connection.'),
+	not_running: _('Service is not running.'),
 	tun_missing: _('The TUN device is not ready yet.'),
 	configuration_changed: _('Settings changed. Restart Usque to apply them.'),
 	unknown: _('The operation failed. Check the service and network configuration.')
@@ -39,13 +37,7 @@ function readJSON(result) {
 }
 
 function message(code) {
-	var aliases = {
-		service_not_running: 'not_running',
-		route_not_ready: 'route_failed',
-		service_changed: 'configuration_changed',
-		invalid_response: 'probe_failed'
-	};
-	return errors[aliases[code] || code] || errors.unknown;
+	return errors[code] || errors.unknown;
 }
 
 function notify(text, danger) {
@@ -80,13 +72,13 @@ function waitForService(running, attempt) {
 		.then(readJSON)
 		.then(function (state) {
 			var ready = running
-				? state.running && (state.mode !== 'tun' || (state.tun_present && state.route_ready))
+				? state.running && (state.mode !== 'tun' || (state.tun_present && (!state.lan_routing || state.route_ready)))
 				: !state.running;
-			if (ready) return;
+			if (ready && (!running || !state.error)) return;
 			// 启动初期 TUN 尚未建好属于过渡态，非致命错误
 			var fatal = state.error && !(running && state.error === 'tun_missing');
 			if (fatal || (attempt || 0) >= 16) {
-				if (running && state.running && !state.error) return;
+				if (running && state.running && !state.error) throw new Error('route_failed');
 				throw new Error(state.error || 'not_running');
 			}
 			return new Promise(function (resolve) {
@@ -106,24 +98,18 @@ function readStatus() {
 		});
 }
 
-/* 四个页面共用同一套外壳，保证视觉和导航一致 */
 function page(version, body) {
 	return E('div', { class: 'usque-app', 'data-theme': hostTheme() }, [
 		E('link', {
 			rel: 'stylesheet',
 			href: L.resource('view/usque/usque.css') + '?v=' + encodeURIComponent(version || 'development')
 		}),
-		E('div', { class: 'usque-header' }, [
-			E('img', { src: '/luci-static/usque/logo.svg', width: '28', height: '28', alt: '' }),
-			E('h2', {}, 'Usque')
-		]),
 		body
 	]);
 }
 
 return baseclass.extend({
 	errors: errors,
-	readJSON: readJSON,
 	message: message,
 	notify: notify,
 	setText: setText,

@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=usque
 PKG_VERSION:=5.0.0
-PKG_RELEASE:=4
+PKG_RELEASE:=5
 
 # Select the upstream binary that matches the 32-bit ARM CPU generation.
 ifeq ($(ARCH),x86_64)
@@ -53,13 +53,16 @@ PKG_MAINTAINER:=kenzok8
 
 include $(INCLUDE_DIR)/package.mk
 
+# The downloaded Go executable is already stripped. Preserve its ELF headers.
+RSTRIP:=:
+
 define Package/usque
   SECTION:=net
   CATEGORY:=Network
   SUBMENU:=Web Servers/Proxies
   TITLE:=Cloudflare WARP MASQUE client
   URL:=https://github.com/Diniboy1123/usque
-  DEPENDS:=@(x86_64||aarch64||arm||mips||mipsel||mips64||mips64el) +kmod-tun +ip-full +ca-bundle +jsonfilter +firewall4 +curl +flock +ubus +coreutils-timeout
+  DEPENDS:=@(x86_64||aarch64||arm||mips||mipsel||mips64||mips64el) +kmod-tun +ip-full +ca-bundle +jsonfilter +firewall4 +flock +ubus +coreutils-timeout
 endef
 
 define Package/usque/description
@@ -110,10 +113,8 @@ define Package/usque/install
 	$(INSTALL_BIN) $(CURDIR)/files/register.sh $(1)/usr/share/usque/register.sh
 	$(INSTALL_BIN) $(CURDIR)/files/status.sh $(1)/usr/share/usque/status.sh
 	$(INSTALL_BIN) $(CURDIR)/files/route.sh $(1)/usr/share/usque/route.sh
-	$(INSTALL_BIN) $(CURDIR)/files/diagnostics.sh $(1)/usr/share/usque/diagnostics.sh
 	$(INSTALL_BIN) $(CURDIR)/files/logs.sh $(1)/usr/share/usque/logs.sh
-	$(INSTALL_BIN) $(CURDIR)/files/pkg-info.sh $(1)/usr/share/usque/pkg-info.sh
-	$(INSTALL_BIN) $(CURDIR)/files/pkg-update.sh $(1)/usr/share/usque/pkg-update.sh
+	$(INSTALL_BIN) $(CURDIR)/files/run-logged.sh $(1)/usr/share/usque/run-logged.sh
 endef
 
 # 4.2.1-r5 及更早版本的 prerm 在升级时会关掉自启，这里按设置补回来

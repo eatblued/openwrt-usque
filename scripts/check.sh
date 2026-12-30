@@ -44,7 +44,7 @@ for group in ('read', 'write'):
             assert (root / 'usque/files' / Path(path.split()[0]).name).is_file(), path
 makefile = Path('usque/Makefile').read_text()
 assert all(len(value) == 64 for value in re.findall(r'USQUE_HASH:=(\w+)', makefile))
-assert '+flock' in makefile and '+curl' in makefile
+assert '+flock' in makefile and '+curl' not in makefile
 for path in root.glob('usque/files/*.sh'):
     assert path.name in makefile, f'Runtime script not installed: {path.name}'
 for path in root.glob('luci-app-usque/htdocs/luci-static/resources/view/usque/*'):

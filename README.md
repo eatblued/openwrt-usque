@@ -5,18 +5,18 @@
 <p align="center"><a href="README_en.md">English</a> · 中文</p>
 
 <p align="center">
-<a href="https://github.com/kenzok8/openwrt-usque/releases"><img alt="Release" src="https://img.shields.io/github/v/release/kenzok8/openwrt-usque?include_prereleases&color=a74414"></a>
-<a href="https://github.com/kenzok8/openwrt-usque/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/kenzok8/openwrt-usque/total"></a>
-<a href="https://github.com/kenzok8/openwrt-usque/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/kenzok8/openwrt-usque"></a>
-<a href="https://github.com/kenzok8/openwrt-usque/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/kenzok8/openwrt-usque"></a>
-<a href="https://github.com/kenzok8/openwrt-usque/issues?q=is%3Aissue+is%3Aclosed"><img alt="Closed issues" src="https://img.shields.io/github/issues-closed/kenzok8/openwrt-usque"></a>
+<a href="https://github.com/eatblued/openwrt-usque/releases"><img alt="Release" src="https://img.shields.io/github/v/release/eatblued/openwrt-usque?include_prereleases&color=a74414"></a>
+<a href="https://github.com/eatblued/openwrt-usque/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/eatblued/openwrt-usque/total"></a>
+<a href="https://github.com/eatblued/openwrt-usque/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/eatblued/openwrt-usque"></a>
+<a href="https://github.com/eatblued/openwrt-usque/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/eatblued/openwrt-usque"></a>
+<a href="https://github.com/eatblued/openwrt-usque/issues?q=is%3Aissue+is%3Aclosed"><img alt="Closed issues" src="https://img.shields.io/github/issues-closed/eatblued/openwrt-usque"></a>
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-GPL--3.0--only-536659"></a>
-<a href="actions/workflows/build.yml"><img alt="Build" src="https://github.com/kenzok8/openwrt-usque/actions/workflows/build.yml/badge.svg"></a>
+<a href="actions/workflows/build.yml"><img alt="Build" src="https://github.com/eatblued/openwrt-usque/actions/workflows/build.yml/badge.svg"></a>
 </p>
 
 [Usque](https://github.com/Diniboy1123/usque) 通过 MASQUE 连接 Cloudflare WARP。本项目提供 OpenWrt 软件包、原生 LuCI 控制台、账号管理和 TUN 路由管理，上游核心保持 `v5.0.0`，不修改核心代码。
 
-使用指南见[文档站](https://kenzok8.github.io/openwrt-usque/)。
+使用指南见[文档站](docs/site.json)。
 
 ## 这是什么
 
@@ -28,7 +28,7 @@
 | --- | --- |
 | 换出口 IP，普通网页访问走 Cloudflare 线路 | 没有订阅、节点列表，不能选国家 |
 | 给这一段链路加密 | 不做分流，不能按网站决定走或直连 |
-| 本机 SOCKS5，或让指定 LAN 设备的 IPv4 走隧道 | 不解锁地区内容，流媒体照样识别 |
+| SOCKS5，或让指定 LAN 设备的 IPv4 走隧道 | 不解锁地区内容，流媒体照样识别 |
 | 界面里点几下就能用 | 不是全设备、全协议 VPN：IPv6 不管，本机普通请求不自动接管 |
 
 要按网站分流、要选节点、要跑机场订阅，用 Clash / mihomo 那一类。Usque 只负责一根固定的出口管子：够用、省心，但不替代代理全套功能。
@@ -36,8 +36,8 @@
 ### 三步用起来
 
 1. 服务 → Usque，点 **注册账号**，勾选同意条款。凭据自动申请，不用去 Cloudflare 注册。
-2. 选模式：SOCKS5 用默认 `127.0.0.1:1080`；想整台设备走就选 TUN 并指定 LAN 设备（默认已填）。
-3. 勾 **启用并开机自启** → 保存并应用 → 点 **检测连接**，看到 `warp=on` 才算真通。
+2. SOCKS5 默认监听 `0.0.0.0:1080`，无需认证。请先将访问限于可信网络，仅本机使用时改为 `127.0.0.1`。也可选择 TUN 并指定 LAN 设备。
+3. 勾选 **启用并开机自启**，保存并应用，在概览中检查状态。
 
 <details>
 <summary><b>关于注册</b></summary>
@@ -50,41 +50,24 @@
 
 ### 两个容易踩的坑
 
-- **检测通过只代表那一次请求通了**，不代表长期稳定。这条线路快慢会波动，卡顿时先重测，别急着改配置。
+- 进程运行只表示服务已启动，请通过实际客户端确认外网访问。
 - **TUN 接管后打不开网站**，去设置里勾上`局域网 DNS 走隧道`。常见情况是流量进了隧道，域名却被解析成一个假地址，页面一直转圈。
 
 ## 接入点
 
-默认用账户里记录的 Cloudflare WARP 入口。入口 IP 被线路封掉时（常见现象是检测全红、但其他网站正常），在设置页的接入点下拉里选另一个预设入口即可，账户文件不会被改动。
-
-预设入口：`162.159.198.1`、`162.159.198.2`、`162.159.198.3`、`162.159.192.1`、`162.159.193.1`、`162.159.195.1`、`162.159.204.1`。
-
-实测：`162.159.198.2` 被封时，`162.159.198.1` 可以正常建隧道。
+接入地址仅支持 IPv4（默认）和 IPv6，分别读取账号的 `endpoint_v4` 和 `endpoint_v6`。旧自定义 IP 只用于判断协议族。所选地址缺失时停止启动，不改写账号。
 
 ## 设计要点
 
 - **两种使用方式**：SOCKS5 供主动使用代理的应用接入，TUN 可接管指定 LAN 的 IPv4。
-- **状态讲清楚**：账号、进程和路由分开显示；连接检测分三条路径（WARP 本身、境外站点、境内站点）给出延迟和信号格，一次成功不代表长期稳定。
+- **运行状态**：概览独立显示账号、核心进程与路由状态，不发起外部探测。
 - **账号不会先删再换**：注册串行执行，新账号验证成功才替换旧文件，失败保留旧账号。
 - **网络资源有归属**：拒绝占用其他程序的策略表、标记或防火墙配置，停止时按启动快照回收。
 - **轻量界面**：原生 LuCI，无 Node 前端运行依赖，无在线字体，支持手机和宿主主题。
 
-## 界面预览
+## 运行日志
 
-<details open>
-<summary><b>桌面截图</b></summary>
-<br>
-<table>
-<tr>
-<td align="center"><b>概览</b><br><img width="420" src="https://raw.githubusercontent.com/kenzok8/kenzok8/main/screenshot/usque/usque-overview.png"></td>
-<td align="center"><b>设置</b><br><img width="420" src="https://raw.githubusercontent.com/kenzok8/kenzok8/main/screenshot/usque/usque-settings.png"></td>
-</tr>
-<tr>
-<td align="center"><b>日志</b><br><img width="420" src="https://raw.githubusercontent.com/kenzok8/kenzok8/main/screenshot/usque/usque-logs.png"></td>
-<td align="center"><b>更新</b><br><img width="420" src="https://raw.githubusercontent.com/kenzok8/kenzok8/main/screenshot/usque/usque-updates.png"></td>
-</tr>
-</table>
-</details>
+核心输出写入 `/tmp/usque.log`，每份最多 2 MiB，保留两份轮转备份。界面显示最近 200 行，向下翻阅时暂停自动刷新。路由辅助进程的系统错误仍可通过系统日志查看。
 
 ## 安装与构建
 
@@ -95,7 +78,7 @@
 
 AArch64 包架构为 `aarch64_generic`、`aarch64_cortex-a53`、`aarch64_cortex-a72`、`aarch64_cortex-a76`；ARMv7 为 `arm_cortex-a7_neon-vfpv4`、`arm_cortex-a9`。ARM 根据 CPU 选择上游 armv5/v6/v7 程序。MIPS 映射保留在 Makefile 里，但不在构建矩阵内，浮点 ABI 和设备运行尚未验收。
 
-从 [Releases](https://github.com/kenzok8/openwrt-usque/releases) 按固件与架构下载 `usque` 与 `luci-app-usque` 两个包（`luci-app-usque` 是通用包，不分架构）及对应校验文件，安装前校验：
+从 [Releases](https://github.com/eatblued/openwrt-usque/releases) 按固件与架构下载 `usque` 与 `luci-app-usque` 两个包（`luci-app-usque` 是通用包，不分架构）及对应校验文件，安装前校验：
 
 ```sh
 sha256sum -c SHA256SUMS-24.10  # OpenWrt 24.10
@@ -112,10 +95,9 @@ sha256sum -c SHA256SUMS-25.12  # OpenWrt 25.12
 | :--- | :--- |
 | `kmod-tun` | TUN 设备 |
 | `ip-full` | 完整版 iproute2，策略路由与规则管理 |
-| `ca-bundle` | CA 证书包，curl 访问 Cloudflare HTTPS 用 |
+| `ca-bundle` | HTTPS 证书验证 |
 | `jsonfilter` | 解析注册返回与 ubus 输出的 JSON |
 | `firewall4` | nftables 防火墙规则 |
-| `curl` | 注册与连接检测的 HTTPS 请求 |
 | `flock` | 注册串行锁 |
 | `ubus` | 查服务状态与网络接口 |
 | `coreutils-timeout` | 注册超时控制 |
@@ -125,7 +107,7 @@ sha256sum -c SHA256SUMS-25.12  # OpenWrt 25.12
 
 ## 使用
 
-账号保存在 `/etc/usque/config.json`，目录权限 `700`、文件 `600`。状态与检测接口不返回账号私钥、令牌或完整配置；不要把该文件放进公开 issue。卸载保留配置的具体行为取决于包管理器，操作前自行安全备份。
+账号保存在 `/etc/usque/config.json`，目录权限 `700`、文件 `600`。状态接口不返回账号私钥、令牌或完整配置；不要把该文件放进公开 issue。卸载保留配置的具体行为取决于包管理器，操作前自行安全备份。
 
 <details>
 <summary><b>TUN 的流量范围</b></summary>
@@ -150,16 +132,13 @@ bash scripts/check.sh
 # 路由器状态，不返回账号凭据
 /usr/share/usque/status.sh
 
-# 手动联网检测，不注册账号
-/usr/share/usque/diagnostics.sh
-
-# 系统日志，分享前检查敏感信息
-logread -e usque
+# 核心日志，分享前检查敏感信息
+/usr/share/usque/logs.sh
 ```
 
 升级或替换界面文件后，如果页面还是旧的（比如概览页仍带着设置表单），强制刷新一次页面即可：Mac 上 `Cmd + Shift + R`，Windows 上 `Ctrl + Shift + R`。
 
-若显示进程运行但检测失败，先检查实际代理地址、端口、TUN 路由与外部网络。更改监听地址可能向其他可达客户端开放无认证 SOCKS5，仅在可信网络使用并限制防火墙。
+若显示进程运行但无法访问，先检查实际代理地址、端口、TUN 路由与外部网络。更改监听地址可能向其他可达客户端开放无认证 SOCKS5，仅在可信网络使用并限制防火墙。
 
 ## 维护与文档
 
@@ -167,7 +146,7 @@ logread -e usque
 - `.github/workflows/release.yml`：打 `v*` tag 后跑完整矩阵，出草稿 Release，维护者补齐说明后发布。
 - `.github/workflows/upstream.yml`：检查上游稳定版，生成待审阅候选，不自动改主线或发布。
 - `.github/dependabot.yml`：每周检查 GitHub Actions 依赖。
-- `.github/workflows/docs.yml`：从包元数据生成使用指南，部署到 [GitHub Pages](https://kenzok8.github.io/openwrt-usque/)。
+- `.github/workflows/docs.yml`：从包元数据生成使用指南，部署到 [GitHub Pages](docs/site.json)。
 
 本地构建文档：`python3 scripts/build-docs.py`，输出到 `artifacts/docs/`。文档站是轻量静态指南，包含搜索、深浅色、手机导航和 404 页面。
 

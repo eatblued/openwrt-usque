@@ -47,8 +47,15 @@ for package in "$packages"/*.apk; do
 		test -s "$output/usr/share/licenses/usque/LICENSE.md"
 	else
 		cmp "$feed/luci-app-usque/htdocs/luci-static/resources/view/usque/usque.css" "$output/www/luci-static/resources/view/usque/usque.css"
-		test -s "$output/www/luci-static/resources/view/usque/overview.js"
+		for src in "$feed"/luci-app-usque/htdocs/luci-static/resources/view/usque/*.js "$feed"/luci-app-usque/htdocs/luci-static/resources/usque/*.js; do
+			cmp "$src" "$output/www/${src#*/htdocs/}"
+		done
+		test -s "$output/usr/lib/lua/luci/i18n/usque.zh-cn.lmo"
 		cmp "$feed/luci-app-usque/htdocs/luci-static/usque/logo.svg" "$output/www/luci-static/usque/logo.svg"
+	fi
+	if find "$output" \( -name updates.js -o -name diagnostics.sh -o -name pkg-info.sh -o -name pkg-update.sh \) -print -quit | grep -q .; then
+		echo 'Obsolete runtime files in package' >&2
+		exit 1
 	fi
 	if find "$output" -type d -name tests -print -quit | grep -q .; then
 		echo 'Local tests were included in a package' >&2
