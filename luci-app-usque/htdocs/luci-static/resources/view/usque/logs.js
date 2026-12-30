@@ -17,8 +17,8 @@ return view.extend({
 		var list = E('div', { class: 'usque-stream', tabindex: '0', 'aria-label': _('Runtime log') });
 		var stamp = E('div', { class: 'usque-muted', role: 'status' });
 		var search = E('input', { type: 'search', placeholder: _('Search logs'), 'aria-label': _('Search logs') });
-		var auto = E('input', { type: 'checkbox', checked: true });
-		var refresh = E('button', { type: 'button', class: 'usque-button', click: update }, _('Refresh'));
+		var auto = E('input', { type: 'checkbox', class: 'usque-switch', role: 'switch', checked: true });
+		var refresh = E('button', { type: 'button', class: 'usque-button usque-refresh', 'aria-label': _('Refresh'), title: _('Refresh'), click: update }, [shared.icon('refresh', 16), E('span', {}, _('Refresh'))]);
 		var labels = { info: _('Info'), debug: _('Debug'), warn: _('Warning'), error: _('Error') };
 		var rows = [], filter = '', failed = false, time = '';
 		var buttons = ['', 'warn', 'error'].map(function (level) {
@@ -71,8 +71,8 @@ return view.extend({
 		shared.poll.add(this.tick, 10);
 		update();
 		return shared.page('', E('section', { class: 'usque-card' }, [
-			E('div', { class: 'usque-row' }, [E('h3', {}, _('Runtime log')),
-				E('label', {}, [auto, _('Auto refresh')]), refresh]),
+			E('div', { class: 'usque-row' }, [E('h3', {}, [shared.icon('log'), _('Runtime log')]),
+				E('label', {}, [_('Auto refresh'), auto]), refresh]),
 			E('div', { class: 'usque-row' }, [E('div', { class: 'usque-tabs' }, buttons), search]),
 			stamp, list, E('div', { class: 'usque-foot' }, [_('Storage location'), E('code', {}, '/tmp/usque.log')])
 		]));

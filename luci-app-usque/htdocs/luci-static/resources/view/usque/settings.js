@@ -24,6 +24,32 @@ function applyChanges(checked) {
 	});
 }
 
+// Keep LuCI's own control responsible for dependencies, validation and UCI writes.
+function segment(select) {
+	var label = select.closest('.cbi-value').querySelector('.cbi-value-title');
+	var group = E('div', { class: 'usque-segment', role: 'group', 'aria-label': label.textContent.trim() });
+	var buttons = Array.from(select.options).map(function (option) {
+		var button = E('button', { type: 'button' }, option.textContent);
+		button.onclick = function () {
+			if (select.disabled || option.disabled || select.value === option.value) return;
+			select.value = option.value;
+			select.dispatchEvent(new Event('change', { bubbles: true }));
+		};
+		group.appendChild(button);
+		return button;
+	});
+	function sync() {
+		buttons.forEach(function (button, i) {
+			button.disabled = select.disabled || select.options[i].disabled;
+			button.setAttribute('aria-pressed', String(select.selectedIndex === i));
+		});
+	}
+	select.addEventListener('change', sync);
+	select.classList.add('usque-source');
+	select.after(group);
+	sync();
+}
+
 return view.extend({
 	load: function () {
 		return Promise.all([uci.load('usque'), shared.readStatus()]);
@@ -41,10 +67,10 @@ return view.extend({
 
 		var o = s.option(form.Flag, 'enabled', _('Enable and start at boot'));
 		o.rmempty = false;
-		o.description = _('Applying starts the service now and keeps it on after a reboot.');
+
 		o = s.option(form.ListValue, 'mode', _('Operating mode'));
 		o.value('socks', _('SOCKS5'));
-		o.value('tun', _('TUN · network interface'));
+		o.value('tun', 'TUN');
 		o.rmempty = false;
 		o = s.option(form.Value, 'bind', _('Listen address'));
 		o.retain = true;
@@ -52,7 +78,7 @@ return view.extend({
 		o.datatype = 'ipaddr("nomask")';
 		o.default = '0.0.0.0';
 		o.rmempty = false;
-		o.description = _('0.0.0.0 listens on all IPv4 interfaces without authentication. Restrict access to trusted networks or use 127.0.0.1 for local use.');
+
 		o = s.option(form.Value, 'port', _('Listen port'));
 		o.retain = true;
 		o.depends('mode', 'socks');
@@ -67,18 +93,18 @@ return view.extend({
 		o.retain = true;
 		o.depends('mode', 'tun');
 		o.rmempty = false;
-		o.description = _('Only forwarded IPv4 from this device goes through TUN. IPv6 stays as is.');
+
 		o = s.option(form.Value, 'lan_device', _('LAN device'));
 		o.retain = true;
 		o.depends({ mode: 'tun', route_lan: '1' });
 		o.rmempty = false;
 		o.validate = self.validateInterface;
-		o.description = _('Use a device in the firewall LAN zone, normally br-lan.');
+
 		o = s.option(form.Flag, 'route_dns', _('Route LAN DNS into the tunnel'));
 		o.retain = true;
 		o.depends({ mode: 'tun', route_lan: '1' });
 		o.rmempty = false;
-		o.description = _('Only this device uses the resolver inside the tunnel.');
+
 		o = s.option(form.ListValue, 'endpoint', _('Endpoint address'));
 		o.value('ipv4', 'IPv4');
 		o.value('ipv6', 'IPv6');
@@ -88,10 +114,10 @@ return view.extend({
 			var old = uci.get('usque', section, 'endpoint') || '';
 			return old === 'ipv6' || old === 'auto6' || old.includes(':') ? 'ipv6' : 'ipv4';
 		};
-		o.description = _('Use the selected address from the account. IPv4 is the default.');
+
 		o = s.option(form.Value, 'device_name', _('Registration device name'));
 		o.rmempty = false;
-		o.description = _('Apply before registering. Changing it does not rename an existing account.');
+
 		o.validate = function (section, value) {
 			return /^[A-Za-z0-9._-]{1,32}$/.test(value || '')
 				? true
@@ -100,9 +126,23 @@ return view.extend({
 
 		self.map = m;
 		return m.render().then(function (formNode) {
-			var body = E('div', { class: 'usque-grid' }, [
-				E('section', { class: 'usque-card usque-settings' }, [E('h3', {}, _('Basic settings')), formNode])
-			]);
+			var body = E('section', { class: 'usque-card usque-settings' }, [formNode]);
+			var title = E('h3', {}, [shared.icon('sliders'), _('Basic settings')]);
+			formNode.querySelectorAll('.cbi-value select').forEach(segment);
+			var first = formNode.querySelector('.cbi-value');
+			if (first) {
+				first.classList.add('usque-settings-head');
+				first.prepend(title);
+			} else body.prepend(title);
+			formNode.querySelectorAll('input[type="checkbox"]').forEach(function (input) {
+				input.classList.add('usque-switch');
+				input.setAttribute('role', 'switch');
+				var row = input.closest('.cbi-value');
+				if (!row) return;
+				row.classList.add('usque-flag');
+				var label = row.querySelector('.cbi-value-title');
+				if (label) input.setAttribute('aria-label', label.textContent.trim());
+			});
 			return shared.page(self.state.ui_version, body);
 		});
 	},

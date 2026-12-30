@@ -3,9 +3,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: zh_CN\n"
 
-msgid "0.0.0.0 listens on all IPv4 interfaces without authentication. Restrict access to trusted networks or use 127.0.0.1 for local use."
-msgstr "默认监听所有 IPv4 接口，无需认证。请用防火墙限制访问范围，仅供本机使用时填 127.0.0.1。"
-
 msgid "A firewall section with the same name belongs to another configuration."
 msgstr "同名防火墙配置已被其他程序占用。"
 
@@ -32,12 +29,6 @@ msgstr "正在处理另一项网络变更，请稍后重试。"
 
 msgid "Another registration is in progress. Try again shortly."
 msgstr "已有注册任务正在进行，请稍后重试。"
-
-msgid "Apply before registering. Changing it does not rename an existing account."
-msgstr "注册前先应用；修改不会重命名已有账号。"
-
-msgid "Applying starts the service now and keeps it on after a reboot."
-msgstr "保存并应用会立即启动服务，并在开机时自动启动。"
 
 msgid "Auto refresh"
 msgstr "自动刷新"
@@ -116,12 +107,6 @@ msgstr "暂无运行日志"
 
 msgid "Not registered"
 msgstr "未注册"
-
-msgid "Only forwarded IPv4 from this device goes through TUN. IPv6 stays as is."
-msgstr "只接管这台设备转发的 IPv4，IPv6 保持原样。"
-
-msgid "Only this device uses the resolver inside the tunnel."
-msgstr "只让这台设备用隧道内的解析器，其他设备与路由器不变。"
 
 msgid "Operating mode"
 msgstr "运行模式"
@@ -222,9 +207,6 @@ msgstr "存储位置"
 msgid "TUN device"
 msgstr "TUN 设备"
 
-msgid "TUN · network interface"
-msgstr "TUN · 网络接口"
-
 msgid "The TUN device is not ready yet."
 msgstr "TUN 设备尚未就绪。"
 
@@ -287,12 +269,6 @@ msgstr "未知"
 
 msgid "Use 1–32 letters, numbers, dots, underscores or hyphens."
 msgstr "使用 1 至 32 位字母、数字、点、下划线或连字符。"
-
-msgid "Use a device in the firewall LAN zone, normally br-lan."
-msgstr "请选择属于防火墙 LAN 区域的设备，通常是 br-lan。"
-
-msgid "Use the selected address from the account. IPv4 is the default."
-msgstr "使用账号中记录的接入地址，默认 IPv4。"
 
 msgid "Usque"
 msgstr "Usque"

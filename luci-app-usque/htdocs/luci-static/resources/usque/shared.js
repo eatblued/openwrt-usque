@@ -4,6 +4,31 @@
 'require poll';
 'require baseclass';
 
+var shapes = {
+	sliders: 'M4 7h4m5 0h7M4 17h9m5 0h2M8 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+	log: 'M5 3h10l4 4v14H5ZM9 11h6m-6 5h6',
+	refresh: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+	pkg: 'M12 3 3 8v9l9 5 9-5V8ZM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5',
+	user: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
+	route: 'M4 6h12l-3-3m3 3-3 3M20 18H8l3-3m-3 3 3 3',
+	globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+	start: 'M6 4l13 8-13 8Z',
+	stop: 'M6 5h12q1 0 1 1v12q0 1-1 1H6q-1 0-1-1V6q0-1 1-1Z'
+};
+
+function icon(name, size) {
+	var ns = 'http://www.w3.org/2000/svg';
+	var svg = document.createElementNS(ns, 'svg');
+	var path = document.createElementNS(ns, 'path');
+	var attrs = { viewBox: '0 0 24 24', width: size || 18, height: size || 18,
+		fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round',
+		'stroke-linejoin': 'round', 'aria-hidden': 'true', 'class': 'usque-icon' };
+	Object.keys(attrs).forEach(function (k) { svg.setAttribute(k, attrs[k]); });
+	path.setAttribute('d', shapes[name]);
+	svg.appendChild(path);
+	return svg;
+}
+
 var errors = {
 	account_missing: _('Register an account before starting Usque.'),
 	account_invalid: _('The saved account is incomplete. Register again or restore a valid account.'),
@@ -109,6 +134,7 @@ function page(version, body) {
 }
 
 return baseclass.extend({
+	icon: icon,
 	errors: errors,
 	message: message,
 	notify: notify,

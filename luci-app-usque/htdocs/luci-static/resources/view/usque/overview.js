@@ -75,7 +75,11 @@ return view.extend({
 		this.restartButton.disabled = this.busy || !st.running;
 		// 手动启停只影响本次运行，和开机自启无关，所以不看 enabled
 		this.powerButton.disabled = this.busy || st.unavailable || (!st.running && (!st.registered || st.error === 'invalid_endpoint'));
-		this.powerButton.textContent = st.running ? _('Stop service') : _('Start service');
+		var action = st.running ? 'stop' : 'start';
+		if (this.powerButton.dataset.action !== action) {
+			this.powerButton.dataset.action = action;
+			this.powerButton.replaceChildren(shared.icon(action, 16), st.running ? _('Stop service') : _('Start service'));
+		}
 		this.registerButton.disabled = this.busy || st.unavailable;
 		this.registerButton.textContent = st.registered ? _('Replace account') : _('Register account');
 	},
@@ -204,7 +208,7 @@ return view.extend({
 					});
 				}
 			},
-			_('Restart')
+			[shared.icon('refresh', 16), _('Restart')]
 		);
 		self.powerButton = E(
 			'button',
@@ -251,16 +255,16 @@ return view.extend({
 		);
 		self.statusNode = E('section', { class: 'usque-status', 'aria-live': 'polite' }, [
 			E('div', { class: 'usque-status-main' }, [
-				E('img', { src: '/luci-static/usque/logo.svg', width: '32', height: '32', alt: '' }),
+				E('span', { class: 'usque-mark' }, E('img', { src: '/luci-static/usque/logo.svg', width: '32', height: '32', alt: '' })),
 				E('div', {}, [E('h3', {}, 'Usque'), E('span', { 'data-status': 'title' }), E('span', { 'data-status': 'detail' })]),
 				E('div', { class: 'usque-actions' }, [self.powerButton, self.restartButton])
 			]),
 			E('dl', { class: 'usque-facts' }, [
-				E('div', {}, [E('dt', {}, _('Account')), E('dd', { 'data-status': 'account' })]),
-				E('div', {}, [E('dt', {}, _('Traffic scope')), E('dd', { 'data-status': 'scope' })]),
-				E('div', {}, [E('dt', {}, _('Core version')), E('dd', { 'data-status': 'version' })])
+				E('div', {}, [E('dt', {}, [shared.icon('user', 16), _('Account')]), E('dd', { 'data-status': 'account' })]),
+				E('div', {}, [E('dt', {}, [shared.icon('route', 16), _('Traffic scope')]), E('dd', { 'data-status': 'scope' })]),
+				E('div', {}, [E('dt', {}, [shared.icon('pkg', 16), _('Core version')]), E('dd', { 'data-status': 'version' })])
 			]),
-			E('div', { class: 'usque-account' }, [E('span', { 'data-status': 'endpoint' }), self.registerButton])
+			E('div', { class: 'usque-account' }, [shared.icon('globe', 16), E('span', { 'data-status': 'endpoint' }), self.registerButton])
 		]);
 
 		var body = self.statusNode;
