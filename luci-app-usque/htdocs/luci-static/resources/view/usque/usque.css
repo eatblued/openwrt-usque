@@ -14,7 +14,7 @@
 	padding:0 clamp(15px,2vw,26px); border-radius:18px; background:var(--surface);
 	border:1px solid var(--line); overflow-wrap:anywhere; container-type:inline-size
 }
-.usque-app :is(.usque-status-main,.usque-actions,.usque-account,.usque-row,.usque-modal-actions,.usque-consent,.usque-foot) {
+.usque-app :is(.usque-status-main,.usque-actions,.usque-endpoint,.usque-row,.usque-modal-actions,.usque-consent,.usque-foot) {
 	display:flex; align-items:center; gap:10px; flex-wrap:wrap
 }
 .usque-app .usque-status-main { padding:22px 0; gap:14px }
@@ -23,7 +23,7 @@
 .usque-app :is(h3,dt,.usque-button,.usque-mark) { display:inline-flex; align-items:center; gap:8px }
 .usque-app .usque-button { justify-content:center }
 .usque-app h3 .usque-icon { color:var(--accent) }
-.usque-app :is(dt,.usque-account) .usque-icon { color:var(--muted) }
+.usque-app :is(dt,.usque-endpoint) .usque-icon { color:var(--muted) }
 .usque-app .usque-mark { flex:none; color:#f6821f; width:50px; height:50px; justify-content:center; border-radius:15px; background:color-mix(in srgb,currentColor 10%,transparent) }
 .usque-app .usque-status h3 { display:flex }
 .usque-app h3 { margin:0; padding:0; color:inherit; font-size:17px; font-weight:620; letter-spacing:0; background:none; border:0; line-height:1.4 }
@@ -37,8 +37,10 @@
 .usque-app .usque-facts>div+div { padding-left:clamp(12px,3vw,42px); border-left:1px solid var(--line) }
 .usque-app :is(dd,dt) { margin:0; padding:0; font-weight:400 }
 .usque-app dd { font-size:16px; margin-top:5px; font-weight:550 }
-.usque-app .usque-account { padding:14px 0; justify-content:space-between }
-.usque-app .usque-account span { flex:1 1 180px }
+.usque-app .usque-endpoint { padding:16px 0 }
+.usque-app .usque-account { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.usque-app .usque-account .usque-button-link { font-size:13px; font-weight:500; white-space:nowrap; margin-block:-8px; padding-inline:7px }
+.usque-app .usque-endpoint span { flex:1 1 180px }
 .usque-app .usque-button,.usque-app .usque-tabs button {
 	min-height:36px; font:inherit; margin:0; padding:0 14px; border:1px solid #8885;
 	background:transparent; border-radius:10px; color:inherit; box-shadow:none; cursor:pointer
@@ -117,6 +119,10 @@
 	.usque-app .usque-actions button { flex:1 }
 	.usque-app .usque-entry span { grid-column:1/-1 }
 	.usque-app dd { font-size:14px }
+	.usque-app .usque-facts { grid-template-columns:1fr 1fr; padding:0 0 16px }
+	.usque-app .usque-facts>div:first-child { grid-column:1/-1; display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--line); margin-bottom:16px; padding:18px 0 }
+	.usque-app .usque-facts>div:nth-child(2) { padding-left:0; border:0 }
+	.usque-app .usque-account { flex:1; justify-content:space-between; margin:0 }
 	#view .usque-app input[type=search] { width:100% }
 	#view .usque-settings .cbi-value:not(.usque-flag) { gap:7px; padding:8px 0 }
 	#view .usque-settings .cbi-value:not(.usque-flag) .cbi-value-title { flex-basis:100% }

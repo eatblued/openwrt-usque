@@ -260,11 +260,11 @@ return view.extend({
 				E('div', { class: 'usque-actions' }, [self.powerButton, self.restartButton])
 			]),
 			E('dl', { class: 'usque-facts' }, [
-				E('div', {}, [E('dt', {}, [shared.icon('user', 16), _('Account')]), E('dd', { 'data-status': 'account' })]),
+				E('div', {}, [E('dt', {}, [shared.icon('user', 16), _('Account')]), E('dd', { class: 'usque-account' }, [E('span', { 'data-status': 'account' }), self.registerButton])]),
 				E('div', {}, [E('dt', {}, [shared.icon('route', 16), _('Traffic scope')]), E('dd', { 'data-status': 'scope' })]),
 				E('div', {}, [E('dt', {}, [shared.icon('pkg', 16), _('Core version')]), E('dd', { 'data-status': 'version' })])
 			]),
-			E('div', { class: 'usque-account' }, [shared.icon('globe', 16), E('span', { 'data-status': 'endpoint' }), self.registerButton])
+			E('div', { class: 'usque-endpoint' }, [shared.icon('globe', 16), E('span', { 'data-status': 'endpoint' })])
 		]);
 
 		var body = self.statusNode;
