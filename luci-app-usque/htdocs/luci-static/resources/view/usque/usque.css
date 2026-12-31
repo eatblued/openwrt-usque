@@ -14,7 +14,7 @@
 	padding:0 clamp(15px,2vw,26px); border-radius:18px; background:var(--surface);
 	border:1px solid var(--line); overflow-wrap:anywhere; container-type:inline-size
 }
-.usque-app :is(.usque-status-main,.usque-actions,.usque-endpoint,.usque-row,.usque-modal-actions,.usque-consent,.usque-foot) {
+.usque-app :is(.usque-status-main,.usque-actions,.usque-endpoint,.usque-row,.usque-modal-actions,.usque-foot) {
 	display:flex; align-items:center; gap:10px; flex-wrap:wrap
 }
 .usque-app .usque-status-main { padding:22px 0; gap:14px }
@@ -51,7 +51,37 @@
 .usque-app .usque-button-danger { color:var(--red) }
 .usque-app button:disabled { opacity:.48; cursor:default }
 .usque-app .usque-modal-actions { margin-top:18px; justify-content:flex-end }
-.usque-app .usque-consent { margin:18px 0; display:block }
+.modal.usque-account-dialog {
+	box-sizing:border-box; width:min(428px,calc(100vw - 32px)); min-width:0; max-width:100%;
+	padding:22px 24px 20px; border-radius:18px
+}
+.modal.usque-account-dialog > h4 { background:none; padding:0; margin:0; border:0; text-align:left }
+.usque-dialog-title { display:flex; align-items:center; gap:12px; font-size:18px; line-height:24px; font-weight:620 }
+.usque-dialog-title img { box-sizing:content-box; padding:7px; border-radius:12px; background:#f6821f1a }
+.usque-account-dialog .usque-consent {
+	display:grid; grid-template-columns:18px minmax(0,1fr); align-items:start;
+	gap:10px; margin:22px 0; line-height:24px; text-align:left
+}
+.usque-account-dialog .usque-consent input[type=checkbox] {
+	-webkit-appearance:none; appearance:none; position:static; transform:none; display:grid;
+	place-items:center; opacity:1; width:18px; height:18px; min-height:0; margin:3px 0 0; padding:0;
+	border:1.5px solid var(--muted); border-radius:5px; background:transparent; cursor:pointer
+}
+.usque-account-dialog .usque-consent input:checked { background:var(--switch); border-color:var(--switch) }
+.usque-account-dialog .usque-consent input:checked::after {
+	content:''; width:5px; height:9px; margin-top:-2px; border:solid white; border-width:0 2px 2px 0; transform:rotate(45deg)
+}
+.usque-account-dialog .usque-consent input:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.usque-account-dialog .usque-consent label { display:inline; font:inherit; color:inherit; margin:0; padding:0; cursor:pointer }
+.usque-account-dialog .usque-consent a { color:var(--accent); display:inline-flex; align-items:center; gap:4px; white-space:nowrap; vertical-align:bottom; text-decoration:none }
+.usque-account-dialog .usque-consent a:hover { text-decoration:underline }
+.usque-account-dialog .usque-modal-actions { border-top:1px solid var(--line); padding-top:16px; margin:0; float:none }
+.usque-account-dialog .usque-modal-actions button { min-width:80px; min-height:38px }
+@media(max-width:480px) {
+	.modal.usque-account-dialog { padding:18px }
+	.usque-account-dialog .usque-consent { margin:18px 0; font-size:13px; gap:8px }
+	.usque-account-dialog .usque-modal-actions button { flex:1; min-height:42px }
+}
 .usque-app .usque-row { padding:16px 0; border-bottom:1px solid var(--line) }
 .usque-app .usque-row h3 { margin-right:auto }
 .usque-app .usque-row label { display:flex; align-items:center; gap:8px; margin:0 }

@@ -5,6 +5,7 @@
 'require baseclass';
 
 var shapes = {
+	external: 'M14 4h6v6m0-6L10 14m0-9H4v15h15v-6',
 	sliders: 'M4 7h4m5 0h7M4 17h9m5 0h2M8 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
 	log: 'M5 3h10l4 4v14H5ZM9 11h6m-6 5h6',
 	refresh: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',

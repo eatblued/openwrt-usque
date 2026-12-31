@@ -42,12 +42,10 @@ return view.extend({
 		} else if (st.running) {
 			tone = 'running';
 			title = _('Usque is running');
-			detail = st.enabled ? _('Starts at boot') : _('Manual start');
+			detail = '';
 		} else if (st.registered) {
-			title = _('Account ready');
-			detail = st.enabled
-				? _('The service is enabled but is not running.')
-				: _('Turn on “Enable and start at boot” and apply to start it.');
+			title = _('Stopped');
+			detail = '';
 		}
 		if (!st.unavailable && !st.error && st.retrying) { tone = 'pending'; title = _('Reconnecting'); }
 		if (st.running && st.mode === 'socks' && st.listener === false) {
@@ -62,7 +60,9 @@ return view.extend({
 			? _('TUN device name') + '　' + (st.ifname || '—')
 			: _('Listen address') + '　' + (st.port ? addr + ':' + st.port : '—') + (st.dual ? ' · ' + _('Dual stack') : ''));
 		shared.setText(this.statusNode.querySelector('[data-status="title"]'), title);
-		shared.setText(this.statusNode.querySelector('[data-status="detail"]'), detail);
+		var note = this.statusNode.querySelector('[data-status="detail"]');
+		note.hidden = !detail;
+		shared.setText(note, detail);
 		shared.setText(
 			this.statusNode.querySelector('[data-status="account"]'),
 			st.unavailable ? _('Unknown') : st.registered ? _('Registered') : _('Not registered')
@@ -122,11 +122,11 @@ return view.extend({
 	register: function () {
 		var self = this,
 			replacing = !!self.state.registered;
-		var consent = E('input', { type: 'checkbox', id: 'usque-consent' });
+		var consent = E('input', { type: 'checkbox', id: 'usque-consent', 'aria-labelledby': 'usque-agree usque-terms' });
 		var confirm = E(
 			'button',
-			{ class: 'usque-button usque-button-primary', disabled: true },
-			replacing ? _('Replace account') : _('Register account')
+			{ type: 'button', class: 'usque-button usque-button-primary', disabled: true },
+			_('Confirm account action')
 		);
 		consent.addEventListener('change', function () {
 			confirm.disabled = !consent.checked;
@@ -157,39 +157,37 @@ return view.extend({
 				});
 			});
 		});
-		ui.showModal(replacing ? _('Replace account') : _('Register a WARP account'), [
+		var heading = E('span', { class: 'usque-dialog-title' }, [
+			E('img', { src: '/luci-static/usque/logo.svg', width: '24', height: '24', alt: '' }),
+			replacing ? _('Replace account') : _('Register a WARP account')
+		]);
+		ui.showModal(heading, [
 			E('div', { class: 'usque-app usque-modal', 'data-theme': shared.hostTheme() }, [
-				E(
-					'p',
-					{},
-					replacing
-						? _(
-								'A new account replaces the saved account only after registration succeeds. Failure keeps the current account.'
-							)
-						: _('This requests a free WARP account from Cloudflare and stores its credentials on this router.')
-				),
-				E('label', { class: 'usque-consent', for: 'usque-consent' }, [
+				...(replacing ? [] : [
+					E('p', {}, _('This requests a free WARP account from Cloudflare and stores its credentials on this router.'))
+				]),
+				E('div', { class: 'usque-consent' }, [
 					consent,
 					E('span', {}, [
-						_('I accept the Cloudflare terms for this registration.'),
+						E('label', { for: 'usque-consent', id: 'usque-agree' }, _('I have read and agree to the')),
 						' ',
 						E(
 							'a',
 							{
-								href: 'https://www.cloudflare.com/application/terms/',
+								id: 'usque-terms', href: 'https://www.cloudflare.com/application/terms/',
 								target: '_blank',
 								rel: 'noopener noreferrer'
 							},
-							_('Read terms')
+							[_('Cloudflare Terms of Service'), shared.icon('external', 14)]
 						)
 					])
 				]),
-				E('div', { class: 'usque-modal-actions' }, [
-					E('button', { class: 'usque-button', click: ui.hideModal }, _('Cancel')),
+				E('div', { class: 'usque-modal-actions right' }, [
+					E('button', { type: 'button', class: 'usque-button', click: ui.hideModal }, _('Cancel')),
 					confirm
 				])
 			])
-		]);
+		], 'usque-account-dialog');
 	},
 
 	render: function (state) {

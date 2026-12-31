@@ -8,7 +8,6 @@ registered=false
 running=false
 tun_present=false
 route_ready=false
-enabled=false
 version=
 mode=unknown
 error=
@@ -29,7 +28,6 @@ else
 	error=account_missing
 fi
 
-uci -q get usque.main.enabled 2> /dev/null | grep -qx 1 && enabled=true || true
 mode=$(uci -q get usque.main.mode 2> /dev/null || echo unknown)
 case "$mode" in socks | tun) : ;; *)
 	mode=unknown
@@ -84,4 +82,4 @@ if [ "$running" = false ] && [ -s /var/run/usque/error ]; then
 	case "$last_error" in invalid_mode | invalid_interface | invalid_bind | invalid_port | route_failed | firewall_failed | lan_zone_mismatch | dns_failed) error=$last_error ;; esac
 fi
 printf '{"bind":"%s","port":%s,"ifname":"%s","listener":%s,"dual":%s,"retrying":%s,' "$bind" "$port" "$ifname" "$listener" "$dual" "$retrying"
-printf '"registered":%s,"running":%s,"version":"%s","ui_version":"%s","mode":"%s","tun_present":%s,"route_ready":%s,"lan_routing":%s,"dns_routing":%s,"enabled":%s,"error":"%s","endpoint":"%s"}\n' "$registered" "$running" "$version" "$ui_version" "$mode" "$tun_present" "$route_ready" "$lan_routing" "$dns_routing" "$enabled" "$error" "$endpoint_used"
+printf '"registered":%s,"running":%s,"version":"%s","ui_version":"%s","mode":"%s","tun_present":%s,"route_ready":%s,"lan_routing":%s,"dns_routing":%s,"error":"%s","endpoint":"%s"}\n' "$registered" "$running" "$version" "$ui_version" "$mode" "$tun_present" "$route_ready" "$lan_routing" "$dns_routing" "$error" "$endpoint_used"

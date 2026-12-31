@@ -6,14 +6,11 @@ msgstr ""
 msgid "A firewall section with the same name belongs to another configuration."
 msgstr "同名防火墙配置已被其他程序占用。"
 
-msgid "A new account replaces the saved account only after registration succeeds. Failure keeps the current account."
-msgstr "新账号注册成功后才会替换旧账号；失败时保留现有账号。"
+msgid "Confirm account action"
+msgstr "确定"
 
 msgid "Account"
 msgstr "账号"
-
-msgid "Account ready"
-msgstr "已停止"
 
 msgid "Account saved."
 msgstr "账号已保存。"
@@ -63,8 +60,8 @@ msgstr "接入地址"
 msgid "Error"
 msgstr "错误"
 
-msgid "I accept the Cloudflare terms for this registration."
-msgstr "我同意本次注册适用的 Cloudflare 服务条款。"
+msgid "I have read and agree to the"
+msgstr "我已阅读并同意"
 
 msgid "Info"
 msgstr "信息"
@@ -90,9 +87,6 @@ msgstr "日志"
 msgid "Manual TUN access"
 msgstr "手动使用 TUN"
 
-msgid "Manual start"
-msgstr "未开启自启"
-
 msgid "Needs attention"
 msgstr "需要处理"
 
@@ -111,11 +105,11 @@ msgstr "未注册"
 msgid "Operating mode"
 msgstr "运行模式"
 
-msgid "Overview"
-msgstr "概览"
+msgid "Status"
+msgstr "状态"
 
-msgid "Read terms"
-msgstr "阅读条款"
+msgid "Cloudflare Terms of Service"
+msgstr "Cloudflare 服务条款"
 
 msgid "Ready when you are"
 msgstr "未注册"
@@ -186,9 +180,6 @@ msgstr "启动服务"
 msgid "Start with a letter and use at most 15 letters, numbers, dots, underscores or hyphens."
 msgstr "以字母开头，最多 15 位，可用字母、数字、点、下划线或连字符。"
 
-msgid "Starts at boot"
-msgstr "已开启自启"
-
 msgid "Status unavailable"
 msgstr "状态不可用"
 
@@ -243,9 +234,6 @@ msgstr "该设备已被其他网络占用。"
 msgid "The selected device is not in the firewall LAN zone."
 msgstr "选定设备不属于防火墙 LAN 区域，请检查局域网设备。"
 
-msgid "The service is enabled but is not running."
-msgstr "服务已启用，但当前未运行。"
-
 msgid "The tunnel DNS resolver could not start. LAN IPv4 routing was rolled back."
 msgstr "隧道 DNS 解析器启动失败，局域网 IPv4 接管已回滚。"
 
@@ -257,9 +245,6 @@ msgstr "将向 Cloudflare 申请免费 WARP 账号，并将凭据保存在这台
 
 msgid "Traffic scope"
 msgstr "代理模式"
-
-msgid "Turn on “Enable and start at boot” and apply to start it."
-msgstr "勾选`启用并开机自启`并保存应用，即可启动服务。"
 
 msgid "Unable to read logs"
 msgstr "读取日志失败"
@@ -311,3 +296,6 @@ msgstr "启动"
 
 msgid "TUN device name"
 msgstr "隧道设备"
+
+msgid "Stopped"
+msgstr "已停止"
