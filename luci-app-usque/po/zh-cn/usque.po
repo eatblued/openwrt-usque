@@ -7,7 +7,7 @@ msgid "A firewall section with the same name belongs to another configuration."
 msgstr "同名防火墙配置已被其他程序占用。"
 
 msgid "Confirm account action"
-msgstr "确定"
+msgstr "确认"
 
 msgid "Account"
 msgstr "账号"
