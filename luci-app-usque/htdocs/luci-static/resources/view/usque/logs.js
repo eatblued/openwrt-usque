@@ -21,7 +21,7 @@ return view.extend({
 		var refresh = E('button', { type: 'button', class: 'usque-button usque-refresh', 'aria-label': _('Refresh'), title: _('Refresh'), click: update }, [shared.icon('refresh', 16), E('span', {}, _('Refresh'))]);
 		var labels = { info: _('Info'), debug: _('Debug'), warn: _('Warning'), error: _('Error') };
 		var rows = [], filter = '', failed = false, time = '';
-		var buttons = ['', 'warn', 'error'].map(function (level) {
+		var buttons = ['', 'info', 'warn', 'error'].map(function (level) {
 			return E('button', { type: 'button', 'aria-pressed': String(!level), click: function () {
 				filter = level;
 				buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === this)); }, this);
@@ -49,7 +49,7 @@ return view.extend({
 			});
 			if (!shown.length && !failed) fragment.appendChild(E('p', {}, rows.length ? _('No matching entries') : _('No runtime logs yet')));
 			list.replaceChildren(fragment);
-			list.scrollTop = top;
+			list.scrollTop = top; paused();
 		}
 
 		async function update() {
@@ -65,6 +65,15 @@ return view.extend({
 			finally { refresh.disabled = false; }
 			draw(false);
 		}
+		var topLink = E('button', {type:'button',class:'log-back',hidden:true}, _('Paused · Back to top'));
+		topLink.onclick=function(){ list.scrollTop=0; paused(); };
+		function paused(){
+			topLink.hidden = list.scrollTop <= 0;
+			topLink.textContent = auto.checked ? _('Paused · Back to top') : '回顶部';
+			if(!topLink.hidden && !topLink.parentNode) stamp.appendChild(topLink);
+		}
+		list.addEventListener('scroll',paused,{passive:true});
+		auto.addEventListener('change',paused);
 		search.oninput = function () { draw(true); };
 		auto.onchange = function () { if (auto.checked) update(); };
 		this.tick = function () { if (auto.checked && !document.hidden && !list.scrollTop) return update(); };

@@ -8,7 +8,9 @@
 /* ui.changes.apply() 不返回 Promise；等配置真正写入后再动服务 */
 function applyChanges(checked) {
 	return uci.changes().then(function (changes) {
-		if (!Object.keys(changes || {}).length) return;
+		var list = (changes || {}).usque || [];
+		if (!list.length) return [];
+
 		return new Promise(function (resolve, reject) {
 			var timer = window.setTimeout(function () {
 				document.removeEventListener('uci-applied', done);
@@ -16,7 +18,7 @@ function applyChanges(checked) {
 			}, ((L.env.apply_rollback || 90) + 10) * 1000);
 			function done() {
 				window.clearTimeout(timer);
-				resolve();
+				resolve(list);
 			}
 			document.addEventListener('uci-applied', done, { once: true });
 			ui.changes.apply(checked);
@@ -162,19 +164,21 @@ return view.extend({
 			.then(function () {
 				return applyChanges(mode === '0');
 			})
-			.then(function () {
-				var enabled = uci.get('usque', 'main', 'enabled') === '1';
-				return shared
-					.init(enabled ? 'enable' : 'disable')
-					.then(function () {
-						return shared.init(enabled ? 'restart' : 'stop');
-					})
-					.then(function () {
-						return shared.waitForService(enabled);
-					})
-					.then(function () {
-						shared.notify(_('Settings applied.'));
-					});
+			.then(async function (list) {
+				if (!list.length) return shared.notify(_('No changes'));
+				if (list.some(function (c) { return c[2] !== 'device_name'; })) {
+					var enabled = uci.get('usque', 'main', 'enabled') === '1';
+					if (list.some(function (c) { return c[2] === 'enabled'; })) {
+						await shared.init(enabled ? 'enable' : 'disable');
+						var state = await shared.readStatus();
+						if (state.unavailable) throw new Error('service_failed');
+						if (enabled && !state.running) await shared.init('start');
+						if (!enabled && state.running) await shared.init('stop');
+						await shared.waitForService(enabled);
+					}
+					// procd reload applies runtime changes once, without starting a manually stopped instance.
+				}
+				shared.notify(_('Settings applied.'));
 			})
 			.catch(function (error) {
 				shared.notify(

@@ -34,6 +34,10 @@ fail_start() {
 	return 1
 }
 
+runtime_signature() {
+ uci -q show usque.main | grep -v '^usque.main.device_name=' | sha256sum | cut -d' ' -f1
+}
+
 start_service() {
 	local mode bind port ifname routelan routelans lan endpoint family use_ipv6 conf
 	pkg_start_blocked && return 0
@@ -50,7 +54,9 @@ start_service() {
 		fail_start firewall_failed
 		return 1
 	}
-	rm -f /var/run/usque/error
+	mkdir -p /var/run/usque
+ rm -f /var/run/usque/error
+ runtime_signature > /var/run/usque/runtime.sha
 	[ -s "$USQUE_CONF" ] || {
 		fail_start account_missing
 		return 1
@@ -150,6 +156,7 @@ start_service() {
 }
 
 stop_service() {
+ rm -f /var/run/usque/runtime.sha
 	local cleanup_error
 	cleanup_error=
 	/usr/share/usque/down.sh || cleanup_error=route_failed
@@ -161,5 +168,9 @@ stop_service() {
 }
 
 # 只有正在运行时才随配置变更重启；否则改配置会把没启用的服务拉起来
-reload_service() { /etc/init.d/usque running > /dev/null 2>&1 && restart; }
+reload_service() {
+ /etc/init.d/usque running >/dev/null 2>&1 || return 0
+ [ "$(runtime_signature)" != "$(cat /var/run/usque/runtime.sha 2>/dev/null)" ] || return 0
+ if is_enabled; then restart; else stop; fi
+}
 service_triggers() { procd_add_reload_trigger usque; }

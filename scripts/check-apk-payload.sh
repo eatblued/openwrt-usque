@@ -17,7 +17,7 @@ count=0
 for package in "$packages"/*.apk; do
 	[ -f "$package" ] || continue
 	case "$(basename "$package")" in
-	usque-* | luci-app-usque-*) ;;
+	usque-* | luci-app-usque-* | luci-i18n-usque-zh-cn-*) ;;
 	*) continue ;;
 	esac
 	output="$work/$count"
@@ -45,12 +45,13 @@ for package in "$packages"/*.apk; do
 		done
 		cmp "$feed/usque/files/usque.init" "$output/etc/init.d/usque"
 		test -s "$output/usr/share/licenses/usque/LICENSE.md"
+	elif [ -f "$output/usr/lib/lua/luci/i18n/usque.zh-cn.lmo" ]; then
+		test -s "$output/usr/lib/lua/luci/i18n/usque.zh-cn.lmo"
 	else
 		cmp "$feed/luci-app-usque/htdocs/luci-static/resources/view/usque/usque.css" "$output/www/luci-static/resources/view/usque/usque.css"
 		for src in "$feed"/luci-app-usque/htdocs/luci-static/resources/view/usque/*.js "$feed"/luci-app-usque/htdocs/luci-static/resources/usque/*.js; do
 			cmp "$src" "$output/www/${src#*/htdocs/}"
 		done
-		test -s "$output/usr/lib/lua/luci/i18n/usque.zh-cn.lmo"
 		cmp "$feed/luci-app-usque/htdocs/luci-static/usque/logo.svg" "$output/www/luci-static/usque/logo.svg"
 	fi
 	if find "$output" \( -name updates.js -o -name diagnostics.sh -o -name pkg-info.sh -o -name pkg-update.sh \) -print -quit | grep -q .; then
@@ -63,8 +64,8 @@ for package in "$packages"/*.apk; do
 	fi
 	count=$((count + 1))
 done
-[ "$count" -eq 2 ] || {
-	echo "Expected two APKs, found $count" >&2
+[ "$count" -eq 3 ] || {
+	echo "Expected three APKs, found $count" >&2
 	exit 1
 }
 echo 'APK payloads match package sources'

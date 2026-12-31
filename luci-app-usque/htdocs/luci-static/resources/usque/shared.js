@@ -97,7 +97,7 @@ function waitForService(running, attempt) {
 		.then(readJSON)
 		.then(function (state) {
 			var ready = running
-				? state.running && (state.mode !== 'tun' || (state.tun_present && (!state.lan_routing || state.route_ready)))
+				? state.running && (state.mode !== 'socks' || state.listener !== false) && (state.mode !== 'tun' || (state.tun_present && (!state.lan_routing || state.route_ready)))
 				: !state.running;
 			if (ready && (!running || !state.error)) return;
 			// 启动初期 TUN 尚未建好属于过渡态，非致命错误

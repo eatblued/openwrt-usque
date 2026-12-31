@@ -59,7 +59,7 @@ jobs:
           ARCH: ${{ matrix.arch }}-openwrt-${{ matrix.sdk }}
           CONTAINER: immortalwrt/sdk
           FEEDNAME: usque
-          PACKAGES: usque luci-app-usque
+          PACKAGES: usque luci-app-usque luci-i18n-usque-zh-cn
           NO_SHFMT_CHECK: '1'
           ARTIFACTS_DIR: ${{ github.workspace }}/artifacts/sdk
       - name: Verify package set

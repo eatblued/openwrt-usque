@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-usque
 PKG_VERSION:=2026.12.29
-PKG_RELEASE:=7
+PKG_RELEASE:=8
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)
 PKG_BUILD_DEPENDS:=luci-base/host
 PKG_LICENSE:=GPL-3.0-only
@@ -62,8 +62,6 @@ define Package/luci-app-usque/install
 	$(INSTALL_DATA) ./htdocs/luci-static/usque/logo.svg $(1)/www/luci-static/usque/logo.svg
 	$(INSTALL_DATA) ./htdocs/luci-static/usque/logo.png $(1)/www/luci-static/usque/logo.png
 
-	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/i18n
-	$(INSTALL_DATA) $(PKG_BUILD_DIR)/usque.zh-cn.lmo $(1)/usr/lib/lua/luci/i18n/usque.zh-cn.lmo
 endef
 
 define Package/luci-app-usque/postinst
@@ -85,3 +83,19 @@ define Package/luci-app-usque/postrm
 endef
 
 $(eval $(call BuildPackage,luci-app-usque))
+
+define Package/luci-i18n-usque-zh-cn
+  SECTION:=luci
+  CATEGORY:=LuCI
+  DEFAULT:=LUCI_LANG_zh_Hans
+  TITLE:=Simplified Chinese translation for luci-app-usque
+  PKGARCH:=all
+  DEPENDS:=luci-app-usque
+endef
+
+define Package/luci-i18n-usque-zh-cn/install
+	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/i18n
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/usque.zh-cn.lmo $(1)/usr/lib/lua/luci/i18n/usque.zh-cn.lmo
+endef
+
+$(eval $(call BuildPackage,luci-i18n-usque-zh-cn))

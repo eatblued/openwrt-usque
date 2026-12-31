@@ -53,8 +53,22 @@ fi
 service_json=$(ubus call service list '{"name":"usque"}' 2> /dev/null || true)
 core_running=$(printf '%s' "$service_json" | jsonfilter -e '@.usque.instances.core.running' 2> /dev/null || true)
 [ "$core_running" = true ] && running=true || true
+listener=false; dual=false; retrying=false
+bind=$(uci -q get usque.main.bind || echo 0.0.0.0)
+port=$(uci -q get usque.main.port || echo 1080)
+valid_bind "$bind" || bind=''
+if valid_port "$port"; then port=$(normalize_port "$port"); else port=0; fi
+ifname=$(uci -q get usque.main.ifname || echo usque)
+case "$ifname" in *[!a-zA-Z0-9_.-]*) ifname=usque;; esac
+if [ "$mode" = socks ] && [ "$running" = true ]; then
+ pid=$(printf '%s' "$service_json" | jsonfilter -e '@.usque.instances.core.pid' 2>/dev/null || true)
+ socket=$(netstat -lntp 2>/dev/null | awk -v p="$pid/usque" -v end=":$port" '$7==p && $6=="LISTEN" && $4 ~ (end "$") {print $4;exit}')
+ [ -z "$socket" ] || listener=true
+ if [ "$socket" = ":::$port" ] && [ "$(cat /proc/sys/net/ipv6/bindv6only)" = 0 ]; then dual=true; fi
+elif [ "$running" = false ]; then
+ if printf '%s' "$service_json" | jsonfilter -e '@.usque.instances.core.respawn' 2>/dev/null | grep -q .; then retrying=true; fi
+fi
 if [ "$mode" = tun ]; then
-	ifname=$(uci -q get usque.main.ifname 2> /dev/null || echo usque)
 	[ -d "/sys/class/net/$ifname" ] && tun_present=true || true
 	if [ "$running" = true ] && [ "$tun_present" = true ] && ip -4 route show table 257 | grep -q "default dev $ifname"; then route_ready=true; fi
 fi
@@ -69,4 +83,5 @@ if [ "$running" = false ] && [ -s /var/run/usque/error ]; then
 	last_error=$(cat /var/run/usque/error)
 	case "$last_error" in invalid_mode | invalid_interface | invalid_bind | invalid_port | route_failed | firewall_failed | lan_zone_mismatch | dns_failed) error=$last_error ;; esac
 fi
-printf '{"registered":%s,"running":%s,"version":"%s","ui_version":"%s","mode":"%s","tun_present":%s,"route_ready":%s,"lan_routing":%s,"dns_routing":%s,"enabled":%s,"error":"%s","endpoint":"%s"}\n' "$registered" "$running" "$version" "$ui_version" "$mode" "$tun_present" "$route_ready" "$lan_routing" "$dns_routing" "$enabled" "$error" "$endpoint_used"
+printf '{"bind":"%s","port":%s,"ifname":"%s","listener":%s,"dual":%s,"retrying":%s,' "$bind" "$port" "$ifname" "$listener" "$dual" "$retrying"
+printf '"registered":%s,"running":%s,"version":"%s","ui_version":"%s","mode":"%s","tun_present":%s,"route_ready":%s,"lan_routing":%s,"dns_routing":%s,"enabled":%s,"error":"%s","endpoint":"%s"}\n' "$registered" "$running" "$version" "$ui_version" "$mode" "$tun_present" "$route_ready" "$lan_routing" "$dns_routing" "$enabled" "$error" "$endpoint_used"

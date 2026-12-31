@@ -30,8 +30,8 @@ def main():
     extension = 'ipk' if args.sdk == '24.10' else 'apk'
     manifest = {'sdk': args.sdk, 'architecture': args.arch, 'runtime_validation': 'not performed by SDK build', 'packages': {}}
     selected = []
-    for package in ('usque', 'luci-app-usque'):
-        makefile = (root / package / 'Makefile').read_text()
+    for package in ('usque', 'luci-app-usque', 'luci-i18n-usque-zh-cn'):
+        makefile = (root / ('usque' if package == 'usque' else 'luci-app-usque') / 'Makefile').read_text()
         version = re.search(r'^PKG_VERSION:=(.+)$', makefile, re.M).group(1).strip()
         release = re.search(r'^PKG_RELEASE:=(.+)$', makefile, re.M).group(1).strip()
         arch = args.arch if package == 'usque' else 'all'
@@ -61,6 +61,8 @@ def main():
                     for source in (root / 'usque/files').glob('*.sh'):
                         if member(payload, 'usr/share/usque/' + source.name, executable=True) != source.read_bytes():
                             raise ValueError(f'Script payload drift: {source.name}')
+                elif package == 'luci-i18n-usque-zh-cn':
+                    member(payload, 'usr/lib/lua/luci/i18n/usque.zh-cn.lmo')
                 else:
                     for source in (root / 'luci-app-usque/htdocs/luci-static/resources/view/usque').iterdir():
                         if source.suffix == '.css' and member(payload, 'www/luci-static/resources/view/usque/' + source.name) != source.read_bytes():

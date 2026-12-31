@@ -49,7 +49,18 @@ return view.extend({
 				? _('The service is enabled but is not running.')
 				: _('Turn on “Enable and start at boot” and apply to start it.');
 		}
+		if (!st.unavailable && !st.error && st.retrying) { tone = 'pending'; title = _('Reconnecting'); }
+		if (st.running && st.mode === 'socks' && st.listener === false) {
+			this.since = this.since || Date.now();
+			tone = Date.now() - this.since > 15000 ? 'error' : 'pending';
+			title = tone === 'error' ? _('Not listening') : _('Starting');
+		} else this.since = 0;
 		this.statusNode.dataset.tone = tone;
+		var addr = st.bind || '—';
+		if (addr.includes(':')) addr = '[' + addr + ']';
+		shared.setText(this.statusNode.querySelector('[data-status="bind"]'), st.mode === 'tun'
+			? _('TUN device name') + '　' + (st.ifname || '—')
+			: _('Listen address') + '　' + (st.port ? addr + ':' + st.port : '—') + (st.dual ? ' · ' + _('Dual stack') : ''));
 		shared.setText(this.statusNode.querySelector('[data-status="title"]'), title);
 		shared.setText(this.statusNode.querySelector('[data-status="detail"]'), detail);
 		shared.setText(
@@ -76,9 +87,10 @@ return view.extend({
 		// 手动启停只影响本次运行，和开机自启无关，所以不看 enabled
 		this.powerButton.disabled = this.busy || st.unavailable || (!st.running && (!st.registered || st.error === 'invalid_endpoint'));
 		var action = st.running ? 'stop' : 'start';
+		if (L.hasViewPermission() === false) this.registerButton.hidden = this.restartButton.hidden = this.powerButton.hidden = true;
 		if (this.powerButton.dataset.action !== action) {
 			this.powerButton.dataset.action = action;
-			this.powerButton.replaceChildren(shared.icon(action, 16), st.running ? _('Stop service') : _('Start service'));
+			this.powerButton.replaceChildren(shared.icon(action, 16), st.running ? _('Stop') : _('Start'));
 		}
 		this.registerButton.disabled = this.busy || st.unavailable;
 		this.registerButton.textContent = st.registered ? _('Replace account') : _('Register account');
@@ -244,14 +256,14 @@ return view.extend({
 											});
 										}
 									},
-									_('Stop service')
+									_('Stop')
 								)
 							])
 						])
 					]);
 				}
 			},
-			_('Start service')
+			_('Start')
 		);
 		self.statusNode = E('section', { class: 'usque-status', 'aria-live': 'polite' }, [
 			E('div', { class: 'usque-status-main' }, [
@@ -264,7 +276,7 @@ return view.extend({
 				E('div', {}, [E('dt', {}, [shared.icon('route', 16), _('Traffic scope')]), E('dd', { 'data-status': 'scope' })]),
 				E('div', {}, [E('dt', {}, [shared.icon('pkg', 16), _('Core version')]), E('dd', { 'data-status': 'version' })])
 			]),
-			E('div', { class: 'usque-endpoint' }, [shared.icon('globe', 16), E('span', { 'data-status': 'endpoint' })])
+			E('div', { class: 'usque-endpoint' }, [shared.icon('route', 16), E('span', { 'data-status': 'bind' }), shared.icon('globe', 16), E('span', { 'data-status': 'endpoint' })])
 		]);
 
 		var body = self.statusNode;

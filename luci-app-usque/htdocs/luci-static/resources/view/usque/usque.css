@@ -148,3 +148,10 @@
  #view .usque-settings .cbi-value:not(.usque-flag) .cbi-value-field { flex:1 1 100%; width:100% }
  #view .usque-settings .cbi-value.usque-settings-head { flex-wrap:wrap }
 }
+
+.usque-app [data-tone=pending] [data-status=title]{color:var(--orange)}
+.usque-app .usque-endpoint {display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}
+.usque-app .usque-button[hidden]{display:none}
+@container(max-width:640px){.usque-app .usque-endpoint{grid-template-columns:auto minmax(0,1fr);font-size:13px}}
+#view button.log-back{background:none;border:none;padding:0 4px;margin-left:6px;min-height:0;height:auto;min-width:0;font-size:12px;color:var(--primary,#9676ed);box-shadow:none}
+#view button.log-back[hidden]{display:none}
