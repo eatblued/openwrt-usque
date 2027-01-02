@@ -174,9 +174,6 @@ msgstr "设置已应用。"
 msgid "Settings changed. Restart Usque to apply them."
 msgstr "设置已更改，请重启 Usque 使其生效。"
 
-msgid "Start service"
-msgstr "启动服务"
-
 msgid "Start with a letter and use at most 15 letters, numbers, dots, underscores or hyphens."
 msgstr "以字母开头，最多 15 位，可用字母、数字、点、下划线或连字符。"
 
@@ -185,9 +182,6 @@ msgstr "状态不可用"
 
 msgid "Stop Usque?"
 msgstr "停止 Usque？"
-
-msgid "Stop service"
-msgstr "停止服务"
 
 msgid "Stopping removes Usque routing and restores the original IPv4 route. The boot setting is unchanged."
 msgstr "停止后移除 Usque 路由并恢复原有 IPv4 路径，开机启动设置保持不变。"

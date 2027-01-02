@@ -53,6 +53,14 @@ function segment(select) {
 }
 
 return view.extend({
+	addFooter: function() {
+		if (!L.hasViewPermission()) return E([]);
+		return E('div', { class: 'usque-settings-actions' }, [
+			E('button', { type:'button', class:'btn', click:ui.createHandlerFn(this,'handleReset') }, _('Reset')),
+			E('button', { type:'button', class:'btn primary', click:ui.createHandlerFn(this,'handleSaveApply') }, _('Save & Apply'))
+		]);
+	},
+
 	load: function () {
 		return Promise.all([uci.load('usque'), shared.readStatus()]);
 	},
@@ -155,14 +163,14 @@ return view.extend({
 			: _('Start with a letter and use at most 15 letters, numbers, dots, underscores or hyphens.');
 	},
 
-	handleSaveApply: function (ev, mode) {
+	handleSaveApply: function (ev) {
 		var self = this;
 		if (self.busy) return Promise.resolve();
 		self.busy = true;
 		return self
 			.handleSave(ev)
 			.then(function () {
-				return applyChanges(mode === '0');
+				return applyChanges(true);
 			})
 			.then(async function (list) {
 				if (!list.length) return shared.notify(_('No changes'));

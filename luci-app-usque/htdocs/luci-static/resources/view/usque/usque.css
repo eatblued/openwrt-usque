@@ -125,7 +125,7 @@
 #view .usque-settings .usque-switch+label { display:none }
 #view .usque-app input.usque-switch {
 	appearance:none; -webkit-appearance:none; display:inline-block; box-sizing:border-box; flex:none;
-	position:static; opacity:1; cursor:pointer; width:37px!important; min-width:37px; height:22px!important;
+	position:static; opacity:1; cursor:pointer; width:38px!important; min-width:38px; height:22px!important;
 	min-height:22px; border:0!important; border-radius:15px; padding:3px; margin:0; vertical-align:middle;
 	background:var(--border-color,#8887); background-image:none!important; box-shadow:none; transition:background-color .15s
 }
@@ -134,7 +134,7 @@
 	border:0; border-radius:50%; box-shadow:0 1px 4px #1112; transition:transform .15s; transform:translateX(0)
 }
 #view .usque-app input.usque-switch:checked { background-color:var(--switch) }
-#view .usque-app input.usque-switch:checked::before { transform:translateX(15px) }
+#view .usque-app input.usque-switch:checked::before { transform:translateX(16px) }
 #view .usque-app input.usque-switch::after { content:none }
 #view .usque-app input.usque-switch:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
 #view .usque-app input.usque-switch:disabled { opacity:.5; cursor:default }
@@ -202,3 +202,13 @@
 @container(max-width:640px){.usque-app .usque-endpoint{grid-template-columns:auto minmax(0,1fr);font-size:13px}}
 #view button.log-back{background:none;border:none;padding:0 4px;margin-left:6px;min-height:0;height:auto;min-width:0;font-size:12px;color:var(--primary,#9676ed);box-shadow:none}
 #view button.log-back[hidden]{display:none}
+
+#view .usque-settings-actions {display:flex;justify-content:flex-end;gap:10px;margin:18px 0}
+#view .usque-settings-actions .btn {height:40px;min-width:94px;border-radius:10px;background:none;color:inherit;border:1px solid #8885;box-shadow:none;margin:0}
+#view .usque-settings-actions .primary {min-width:126px;background:var(--primary,#7952db);color:white;border:0}
+@media(max-width:600px){#view .usque-settings-actions .btn{flex:1;min-width:0}}
+
+#view .usque-app .usque-refresh{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;width:82px;min-width:82px;height:36px;min-height:36px;padding:0;font-size:14px;border-radius:10px}
+#view .usque-app .usque-tabs button{height:32px;min-height:32px;font-size:13px;box-sizing:border-box}
+@media(max-width:600px){#view .usque-app .usque-refresh{width:72px;min-width:72px}#view .usque-app .usque-tabs button{height:36px;min-height:36px}}
+@media(max-width:365px){#view .usque-app .usque-refresh{width:36px;min-width:36px}#view .usque-app .usque-refresh span{display:none}}

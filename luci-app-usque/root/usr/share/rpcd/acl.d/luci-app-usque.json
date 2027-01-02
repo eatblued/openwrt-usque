@@ -1,31 +1,51 @@
 {
-	"luci-app-usque": {
-		"description": "Grant access to Usque status and registration",
-		"read": {
-			"file": {
-				"/usr/share/usque/status.sh": [
-					"exec"
-				],
-				"/usr/share/usque/logs.sh": [
-					"exec"
-				]
-			},
-			"uci": [
-				"usque"
-			]
-		},
-		"write": {
-			"file": {
-				"/usr/share/usque/register.sh": [
-					"exec"
-				],
-				"/etc/init.d/usque": [
-					"exec"
-				]
-			},
-			"uci": [
-				"usque"
-			]
-		}
-	}
+  "luci-app-usque": {
+    "description": "Grant access to Usque status and registration",
+    "read": {
+      "file": {
+        "/usr/share/usque/status.sh": [
+          "exec"
+        ],
+        "/usr/share/usque/logs.sh": [
+          "exec"
+        ]
+      },
+      "uci": [
+        "usque"
+      ],
+      "ubus": {
+        "file": [
+          "exec"
+        ]
+      }
+    },
+    "write": {
+      "file": {
+        "/usr/share/usque/register.sh": [
+          "exec"
+        ],
+        "/usr/share/usque/register.sh force": [
+          "exec"
+        ],
+        "/etc/init.d/usque start": [
+          "exec"
+        ],
+        "/etc/init.d/usque stop": [
+          "exec"
+        ],
+        "/etc/init.d/usque restart": [
+          "exec"
+        ],
+        "/etc/init.d/usque enable": [
+          "exec"
+        ],
+        "/etc/init.d/usque disable": [
+          "exec"
+        ]
+      },
+      "uci": [
+        "usque"
+      ]
+    }
+  }
 }
