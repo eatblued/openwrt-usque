@@ -29,7 +29,9 @@
 .usque-app h3 { margin:0; padding:0; color:inherit; font-size:17px; font-weight:620; letter-spacing:0; background:none; border:0; line-height:1.4 }
 .usque-app .usque-status h3 { font-size:21px; margin-bottom:4px }
 .usque-app [data-status=title]::before { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; background:currentColor }
-.usque-app [data-status=title] { margin-right:12px }
+.usque-app [data-status=title] { font-size:13px; line-height:19px; margin-right:12px }
+.usque-app .usque-actions { gap:8px }
+.usque-app .usque-actions .usque-button { height:36px; font-size:14px; font-weight:400 }
 .usque-app [data-tone=running] [data-status=title] { color:var(--green) }
 .usque-app :is([data-tone=error] [data-status=title],.usque-button-danger) { color:var(--red) }
 .usque-app :is([data-status=detail],.usque-muted,dt,.usque-foot) { font-size:13px; color:var(--muted); line-height:1.6 }
@@ -38,8 +40,14 @@
 .usque-app :is(dd,dt) { margin:0; padding:0; font-weight:400 }
 .usque-app dd { font-size:16px; margin-top:5px; font-weight:550 }
 .usque-app .usque-endpoint { padding:16px 0 }
-.usque-app .usque-account { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
-.usque-app .usque-account .usque-button-link { font-size:13px; font-weight:500; white-space:nowrap; margin-block:-8px; padding-inline:7px }
+.usque-app .usque-account { display:flex; align-items:center; gap:6px 16px; flex-wrap:wrap }
+.usque-app .usque-account .usque-button-link {
+	font:500 13px/1.25 system-ui,sans-serif; white-space:nowrap; padding:0 10px; min-height:30px;
+	border-radius:8px; color:var(--accent); border:1px solid color-mix(in srgb,var(--accent) 16%,transparent);
+	background:color-mix(in srgb,var(--accent) 11%,transparent)
+}
+.usque-app .usque-account .usque-button-link:hover:not(:disabled) { background:color-mix(in srgb,var(--accent) 20%,transparent) }
+.usque-app .usque-account .usque-button-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 .usque-app .usque-endpoint span { flex:1 1 180px }
 .usque-app .usque-button,.usque-app .usque-tabs button {
 	min-height:36px; font:inherit; margin:0; padding:0 14px; border:1px solid #8885;
@@ -144,10 +152,20 @@
 .usque-entry.debug b { color:var(--accent) }
 .usque-app .usque-foot { border-top:1px solid var(--line); padding:14px 0 }
 .usque-app .usque-foot code { background:none; color:inherit; padding:0; font-size:13px }
-@container(max-width:560px) {
-	.usque-app .usque-actions { width:100% }
-	.usque-app .usque-actions button { flex:1 }
+@container(max-width:600px) {
+	.usque-app .usque-tabs { width:100% }
+	.usque-app .usque-tabs button { flex:1; min-width:0; padding:0 4px }
 	.usque-app .usque-entry span { grid-column:1/-1 }
+	.usque-app .usque-status-main { padding:18px 0; column-gap:12px }
+	.usque-app .usque-status-main>div:first-of-type { flex-basis:140px }
+	.usque-app .usque-status h3 { font-size:18px }
+	.usque-app .usque-mark { width:42px; height:42px; border-radius:13px }
+	.usque-app .usque-mark img { width:28px; height:28px }
+	.usque-app .usque-actions { width:100% }
+	.usque-app .usque-actions .usque-button { flex:1; padding:0 9px; font-size:13px }
+}
+@container(max-width:560px) {
+
 	.usque-app dd { font-size:14px }
 	.usque-app .usque-facts { grid-template-columns:1fr 1fr; padding:0 0 16px }
 	.usque-app .usque-facts>div:first-child { grid-column:1/-1; display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--line); margin-bottom:16px; padding:18px 0 }
@@ -159,8 +177,6 @@
 	#view .usque-settings .usque-segment button { font-size:13px; padding:0 5px }
 	#view .usque-settings .cbi-value.usque-settings-head { gap:8px; padding:16px 0 }
 	#view .usque-settings .usque-settings-head .cbi-value-title { font-size:13px }
-	.usque-app .usque-mark { width:42px; height:42px }
-	.usque-app .usque-status-main>div:first-of-type { flex-basis:160px }
 	.usque-app .usque-row { gap:8px }
 	.usque-app .usque-row .usque-button { padding:0 9px }
 }
