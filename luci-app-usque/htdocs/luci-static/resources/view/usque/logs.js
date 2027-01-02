@@ -21,7 +21,7 @@ return view.extend({
 		var refresh = E('button', { type: 'button', class: 'usque-button usque-refresh', 'aria-label': _('Refresh'), title: _('Refresh'), click: update }, [shared.icon('refresh', 16), E('span', {}, _('Refresh'))]);
 		var labels = { info: _('Info'), debug: _('Debug'), warn: _('Warning'), error: _('Error') };
 		var rows = [], filter = '', failed = false, time = '';
-		var buttons = ['', 'info', 'warn', 'error'].map(function (level) {
+		var buttons = ['', 'debug', 'info', 'warn', 'error'].map(function (level) {
 			return E('button', { type: 'button', 'aria-pressed': String(!level), click: function () {
 				filter = level;
 				buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === this)); }, this);
@@ -33,7 +33,7 @@ return view.extend({
 			var q = search.value.toLowerCase().trim();
 			var shown = rows.filter(function (r) {
 				return (!filter || r.level === filter) &&
-					[r.date, r.time, labels[r.level], r.text].join(' ').toLowerCase().includes(q);
+					[r.date, r.time, r.level, labels[r.level], r.text].join(' ').toLowerCase().includes(q);
 			});
 			stamp.textContent = (failed ? _('Unable to read logs') : time) +
 				' · ' + shown.length + ' / ' + rows.length + ' · ' + _('Newest first');
@@ -73,9 +73,8 @@ return view.extend({
 			if(!topLink.hidden && !topLink.parentNode) stamp.appendChild(topLink);
 		}
 		list.addEventListener('scroll',paused,{passive:true});
-		auto.addEventListener('change',paused);
+		auto.addEventListener('change',function(){ paused(); if (auto.checked && !list.scrollTop) update(); });
 		search.oninput = function () { draw(true); };
-		auto.onchange = function () { if (auto.checked) update(); };
 		this.tick = function () { if (auto.checked && !document.hidden && !list.scrollTop) return update(); };
 		shared.poll.add(this.tick, 10);
 		update();
