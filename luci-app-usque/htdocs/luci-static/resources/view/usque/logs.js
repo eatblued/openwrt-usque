@@ -52,12 +52,19 @@ return view.extend({
 			list.scrollTop = top; paused();
 		}
 
+		var previous;
 		async function update() {
 			if (refresh.disabled) return;
 			refresh.disabled = true;
 			try {
 				var result = await fs.exec('/usr/share/usque/logs.sh');
 				if (!result || result.code !== 0) throw new Error();
+				if (!failed && previous === result.stdout && rows.length) {
+					time = new Date().toTimeString().slice(0, 8) + ' ' + _('refreshed');
+					stamp.firstChild.nodeValue = stamp.firstChild.nodeValue.replace(/^\d\d:\d\d:\d\d/, time.slice(0,8));
+					return;
+				}
+				previous = result.stdout;
 				rows = (result.stdout || '').split('\n').map(parse).filter(Boolean).reverse();
 				time = new Date().toTimeString().slice(0, 8) + ' ' + _('refreshed');
 				failed = false;

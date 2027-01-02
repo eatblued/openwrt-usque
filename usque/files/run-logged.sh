@@ -21,9 +21,11 @@ LC_ALL=C awk -v file="$file" -v size="$size" '
 		sub(/^[0-9]+\/[0-9]+\/[0-9]+ [0-9:.]+ (UTC )?/, "")
 		msg=tolower($0)
 		level="info"
-		if (msg ~ /(^|[^a-z])(err(or)?|fatal|panic|failed|failure)([^a-z]|$)/) level="error"
+		if (msg ~ /^\[?(dbg|debug)\]?([ :]|$)/) level="debug"
+		else if (msg ~ /^\[?(wrn|warn|warning)\]?([ :]|$)/) level="warn"
+		else if (msg ~ /^\[?(inf|info)\]?([ :]|$)/) level="info"
+		else if (msg ~ /(^|[^a-z])(err(or)?|fatal|panic|failed|failure)([^a-z]|$)/) level="error"
 		else if (msg ~ /(^|[^a-z])(warn(ing)?|retrying|reconnecting)([^a-z]|$)/) level="warn"
-		else if (msg ~ /^\[?debug/) level="debug"
 		if (msg ~ /token|authorization|cookie|password|credential|secret|bearer|private.key|license.key|headers?[:=]|[?][^ ]*=/)
 			$0="[redacted]"
 		line=strftime("%Y-%m-%d %H:%M:%S") " " level " " substr($0,1,1200)

@@ -299,3 +299,6 @@ msgstr "隧道设备"
 
 msgid "Stopped"
 msgstr "已停止"
+
+msgid "Check account and service status before retrying."
+msgstr "恢复未完成，请检查账户和服务状态后重试。"

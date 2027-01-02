@@ -47,4 +47,10 @@ for path in "$dir"/usque.log "$dir"/usque.log.1 "$dir"/usque.log.2; do
 done
 test "$(sh "$dir/read"|wc -l)" -eq 200
 if grep -q PRIVATE "$dir"/usque.log*;then exit 1;fi
-echo 'runtime checks passed'
+sh "$dir/run" -c 'echo "[DEBUG] no error"; echo "[WARN] failed";sleep 1'
+grep -F 'debug [DEBUG] no error' "$dir/usque.log"
+grep -F 'warn [WARN] failed' "$dir/usque.log"
+printf 'info newest\n' >"$dir/usque.log"
+test "$(sh "$dir/read"|wc -l)" -eq 200
+test "$(sh "$dir/read"|tail -1)" = 'info newest'
+echo "runtime checks passed"

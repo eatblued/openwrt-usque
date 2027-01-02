@@ -81,5 +81,14 @@ if [ "$running" = false ] && [ -s /var/run/usque/error ]; then
 	last_error=$(cat /var/run/usque/error)
 	case "$last_error" in invalid_mode | invalid_interface | invalid_bind | invalid_port | route_failed | firewall_failed | lan_zone_mismatch | dns_failed) error=$last_error ;; esac
 fi
+if [ "${1:-}" = ready ]; then
+	[ "$registered" = true ] && [ "$running" = true ] && [ -z "$error" ] || exit 1
+	case "$mode" in
+		socks) [ "$listener" = true ] ;;
+		tun) [ "$tun_present" = true ] && [ "$route_ready" = true ] ;;
+		*) exit 1 ;;
+	esac
+	exit $?
+fi
 printf '{"bind":"%s","port":%s,"ifname":"%s","listener":%s,"dual":%s,"retrying":%s,' "$bind" "$port" "$ifname" "$listener" "$dual" "$retrying"
 printf '"registered":%s,"running":%s,"version":"%s","ui_version":"%s","mode":"%s","tun_present":%s,"route_ready":%s,"lan_routing":%s,"dns_routing":%s,"error":"%s","endpoint":"%s"}\n' "$registered" "$running" "$version" "$ui_version" "$mode" "$tun_present" "$route_ready" "$lan_routing" "$dns_routing" "$error" "$endpoint_used"

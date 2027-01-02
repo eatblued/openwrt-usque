@@ -138,6 +138,10 @@ return view.extend({
 			return self.runAction(self.registerButton, function () {
 				return fs.exec('/usr/share/usque/register.sh', replacing ? ['force'] : []).then(function (result) {
 					if (!result || result.code !== 0) {
+						if (result && /restore_failed|restart_failed/.test(result.stdout || '')) {
+							shared.notify(_('Check account and service status before retrying.'), true);
+							return;
+						}
 						var busy = result && (result.stdout || '').trim() === 'busy';
 						shared.notify(
 							busy
@@ -150,10 +154,6 @@ return view.extend({
 						return;
 					}
 					shared.notify(_('Account saved.'));
-					if (self.state.running)
-						return shared.init('restart').then(function () {
-							return shared.waitForService(true);
-						});
 				});
 			});
 		});
